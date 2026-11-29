@@ -208,8 +208,17 @@ Note: Attaching means you're adding block to your disc , but by mount you're abl
                                                  |||||
 
                                             lsblk / df -h                      ===   Check LV Increased or not
- 
 
+
+
+
+====================================================================================================================================================
+                         ==================================== Volume Management ========================================
+====================================================================================================================================================
+
+                Compute                                               Volume Management0
+ 
+          Compute, Processing (Ram,CPU)                                     Storage (Disc, HardDisc management)
 
                                  
 
