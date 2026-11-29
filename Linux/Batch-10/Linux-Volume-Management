@@ -213,12 +213,23 @@ Note: Attaching means you're adding block to your disc , but by mount you're abl
 
 
 ====================================================================================================================================================
-                         ==================================== Volume Management ========================================
+              ==================================== Volume Management (also prefer this guide) ========================================
 ====================================================================================================================================================
 
-                Compute                                               Volume Management0
+               Compute                                                                            Volume Management0
  
-          Compute, Processing (Ram,CPU)                                     Storage (Disc, HardDisc management)
+  Compute, Processing (Ram,CPU)                                   Storage (Disc(volume), HardDisc management) Or Blocks storage at cloud (Volume)
+
+Remember:  df -h - report file system space usage
+           lsblk : list block devices
+
+STEPS:
+- Create an instance in AWS EC2  (storage keep as per need)
+- Create Elastic block storage in EC2 ( as per your requirment you increased the volume and block)
+ Note: keep AZ's as per EC2 instance and need to attache with instance.
+       after this check block by ""lsblk""
+-  
+
 
                                  
 
