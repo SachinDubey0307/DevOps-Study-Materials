@@ -291,6 +291,8 @@ Steps (in rooot):
       -  mount /dev/tws_vg/devops_lv /mnt/devops
       -  mount /dev/tws_vg/tester_lv /mnt/tester
 
+      -  umount /dev/mapper/tws_vg_tester_lv  (unmount)
+
    Note: if chnages done in fstab file.. (not necessary)
        """"""""" systemctl daemon-reload """""""""""""
                                  
