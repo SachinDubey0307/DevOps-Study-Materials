@@ -235,7 +235,22 @@ STEPS:
    mkfs -t ext4 /dev/nvme1n1
    mount /dev/nvme1n1 /mnt/data
 
-Note: Recheck by ""df -h- mouthed path"" and ""lsblk- volume status""  your volume should be mounted and 
+Note: Recheck by ""df -h : mouthed path"" and ""lsblk : volume status""  your volume should be mounted to the source.
+
+Condition: if your key is lost to conneect the instance, you can genrate key on /mnt/data (on this storage) by ""ssh gen-gen"" and 
+            and attach its public key to other instance,, you will get that key on this device. you only need to attach that device 
+            with this instance. so that why on production we have backup volume that attach with production server.. as per need 
+           or modification detach this and after this again attach this. 
+                                                          OR
+
+           we have automatic process also for this,
+          by which you don't need to mount its done at boot time,because above method need login also..
+          - its done if you lost any file or want to send on server(key,etc), by which you can boot.
+        
+          Steps:
+          """vim /etc/fstab""" 
+            """""""""""  LABEL=ext       /dev/nvme1n1    ext4    /mnt/data defaults 0 0  """""""""""""
+          
 
                                  
 
