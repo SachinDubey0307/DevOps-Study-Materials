@@ -290,7 +290,9 @@ Steps (in rooot):
 
       -  mount /dev/tws_vg/devops_lv /mnt/devops
       -  mount /dev/tws_vg/tester_lv /mnt/tester
-  
+
+   Note: if chnages done in fstab file.. (not necessary)
+       """"""""" systemctl daemon-reload """""""""""""
                                  
 
                            
