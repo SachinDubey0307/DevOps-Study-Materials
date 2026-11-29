@@ -280,7 +280,17 @@ Steps (in rooot):
       - pvcreate /dev/nvme2n1                                                                     (lvs or pvdisplay: to check its created or not)
       - vgcreate tws_vg /dev/nvme2n1 , (nvme1n1 or more phisical volume as per need you can add)  (vgs or vgdisplay : to check its created)
       - lvcreate -L 2G tws_vg -n devops_lv                                                        (lvs or lvdisplay : to check its status ) 
+      - lvcreate -L 5G tws_vg -n tester_lv                                                        (lvs or lvdisplay : to check its status ) 
 
+   Note: """"lsblk""" to check phisical volume created or not.
+
+      - mkdir /mnt/devops and mkdir /mnt/tester 
+      - mkfs -t ext4 /dev/tws_vg/devops_lv
+      - mkfs -t ext4 /dev/tws_vg/tester_lv
+
+      -  mount /dev/tws_vg/devops_lv /mnt/devops
+      -  mount /dev/tws_vg/tester_lv /mnt/tester
+  
                                  
 
                            
