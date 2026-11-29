@@ -250,7 +250,36 @@ Condition: if your key is lost to conneect the instance, you can genrate key on 
           Steps:
           """vim /etc/fstab""" 
             """""""""""  LABEL=ext       /dev/nvme1n1    ext4    /mnt/data defaults 0 0  """""""""""""
-          
+
+
+
+
+  ================================================================================================================================
+            ================================Logical volume Management (LVM)=========================================
+  ================================================================================================================================
+  ================================================================================================================================
+     The Logical Volume Manager (LVM) provides tools to create virtual block devices from physical devices
+
+  modern way to create volume:
+  we have 10 GB volume, want to distribute (x-5GB, y-2GB, z-3GB) so we need Logical volume management(LVM).
+
+  - Create new volume at AWS EBS : 10 GB (same AZ's and attach this to instance).
+  - Commands: 
+             pvs: phisical volume info.
+             vgs: Volume Group info.
+             lvs: logical volume info.
+
+
+ Concept:  
+                                                                                                                 ==  x- 5GB
+            Disk(volume)  ==================== Phisical-volome(PV) =================volume-group (LVG)=========  ==  y- 2GB    (Logical volume (LV))
+                                                                                                                 ==  z- 3GB
+
+Steps (in rooot): 
+      - lvm   (go inside it)
+      - pvcreate /dev/nvme2n1                                                                     (lvs or pvdisplay: to check its created or not)
+      - vgcreate tws_vg /dev/nvme2n1 , (nvme1n1 or more phisical volume as per need you can add)  (vgs or vgdisplay : to check its created)
+      - lvcreate -L 2G tws_vg -n devops_lv                                                        (lvs or lvdisplay : to check its status ) 
 
                                  
 
