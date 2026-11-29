@@ -228,8 +228,14 @@ STEPS:
 - Create Elastic block storage in EC2 ( as per your requirment you increased the volume and block)
  Note: keep AZ's as per EC2 instance and need to attache with instance.
        after this check block by ""lsblk""
--  
+   nvme1n1      259:5    0   10G  0 disk  (Volume created but its not mount)
+- for mounting
+   sudo su
+   mkdir /mnt/data
+   mkfs -t ext4 /dev/nvme1n1
+   mount /dev/nvme1n1 /mnt/data
 
+Note: Recheck by ""df -h- mouthed path"" and ""lsblk- volume status""  your volume should be mounted and 
 
                                  
 
