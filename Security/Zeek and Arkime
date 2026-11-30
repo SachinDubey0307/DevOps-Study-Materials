@@ -192,8 +192,11 @@ NOTE: An file is created "zeek_10_hp1" in which data like .. conn.log, weird.log
 - Command: SNMP scanners version community 
   docker run --rm -v "${PWD}:/data" -w /data zeek/zeek:lts sh -c "cat snmp.log | zeek-cut id.orig_h version community"
 
-- Command: Which ip come which time number of time
+- Command: Which ip come which time number of time (kaun sa IP kis port par sabse zyada baar aaya.)
    cat conn.log | zeek-cut id.orig_h id.resp_p | sort | uniq -c | sort -rn | head
+                                              OR
+   docker run --rm -v "${PWD}:/data" -w /data zeek/zeek:lts sh -c "cat conn.log | zeek-cut id.orig_h id.resp_p | sort | uniq -c | sort -rn | head"
+ 
 
 - Command:  top 20 Attacker IP
 docker run --rm -v "${PWD}:/data" -w /data zeek/zeek:lts sh -c "cat conn.log | zeek-cut id.orig_h | sort | uniq -c | sort -rn | head -20"
