@@ -1,0 +1,44 @@
+services:
+  opensearch:
+    image: opensearchproject/opensearch:2
+    environment:
+      - discovery.type=single-node
+      - DISABLE_SECURITY_PLUGIN=true
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+      - OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+    ports:
+      - "9200:9200"
+    volumes:
+      - osdata:/usr/share/opensearch/data
+
+  viewer:
+    image: ghcr.io/arkime/arkime/arkime:v6-latest
+    depends_on: [opensearch]
+    user: root
+    ports:
+      - "8005:8005"
+    environment:
+      - ARKIME__elasticsearch=http://opensearch:9200
+      - ARKIME__viewPort=8005
+    command: /opt/arkime/bin/docker.sh viewer --wait-for-db http://opensearch:9200 --add-admin
+    volumes:
+      - ./etc:/opt/arkime/etc
+      - ./pcap:/opt/arkime/raw
+
+  capture:
+    image: ghcr.io/arkime/arkime/arkime:v6-latest
+    profiles: ["import"]
+    user: root
+    environment:
+      - ARKIME__elasticsearch=http://opensearch:9200
+      - ARKIME__interface=eth0
+      - ARKIME__enablePacketDedup=false
+    volumes:
+      - ./etc:/opt/arkime/etc
+      - ./pcap:/opt/arkime/raw
+      - C:/Users/P/Desktop/pcappapa/merged_output:/data:ro
+
+volumes:
+  osdata:
