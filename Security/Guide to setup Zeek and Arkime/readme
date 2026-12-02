@@ -1,1 +1,5 @@
+if any issue comes in viewer
 
+cd C:\Users\P\Desktop\arkime
+docker compose up -d viewer
+docker compose ps -a
