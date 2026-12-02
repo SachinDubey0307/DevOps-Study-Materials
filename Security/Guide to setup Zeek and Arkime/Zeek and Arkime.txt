@@ -1,0 +1,512 @@
+- Arkime for  search  ->  Zeek for get logs count  -> for a packet go depth insite by  Wireshark
+
+ A CCTV story (if you get this, you get everything)
+
+Imagine a building has CCTV installed.
+
++---------------+----------------------------------+--------------------------------------------------------------+
+| Tool          | What it is in the CCTV analogy   | What it does                                                 |
++---------------+----------------------------------+--------------------------------------------------------------+
+| Zeek          | Security guard's logbook         | "10:05 - white car arrived, number XYZ, stayed 3 minutes."   |
+|               |                                  | It does not keep the video, it only writes things down.      |
++---------------+----------------------------------+--------------------------------------------------------------+
+| Arkime        | Video library with search        | Keeps the full recording and puts a label on every clip, so  |
+|               |                                  | you can search "white car" and play the video straight away. |
++---------------+----------------------------------+--------------------------------------------------------------+
+| Elasticsearch | Library catalog / search engine  | Does not record anything itself. It stores the labels so     |
+|               |                                  | that searching through millions of clips still takes         |
+|               |                                  | seconds.                                                     |
++---------------+----------------------------------+--------------------------------------------------------------+
+| Wireshark     | Frame-by-frame player            | Takes one clip and lets you step through it one frame at a   |
+|               |                                  | time.                                                        |
++---------------+----------------------------------+--------------------------------------------------------------+
+
+## Difference 1: Does it keep the raw packets or not?
+
+- **Zeek:** Throws the packets away and keeps only logs. You cannot get the original packets back later.
+- **Arkime:** Saves the packets on disk (PCAP files) and remembers which file and which position each session is stored at. So you can ask, "give me the actual packets of this session."
+
+## Difference 2: What the output looks like
+
+- **Zeek:** Separate log files by protocol: `conn.log`, `dns.log`, `http.log`, `ssl.log`, `files.log`... One connection is split across different logs.
+- **Arkime:** One session = one record, with all the fields in one place (IP, port, HTTP URL, bytes, tags).
+
+## Difference 3: Intelligence
+
+- **Zeek:** A programming platform. You can write scripts to create your own rules ("one IP hit 50 different ports, flag it"). It does deep protocol analysis (SSH, SMB, DNS, TLS, file hashes).
+- **Arkime:** Mostly built for storing and searching. It was not designed for detection.
+
+## Difference 4: How you view the results
+
+- **Zeek:** No screen of its own. You read logs on the command line or in Excel/SIEM.
+- **Arkime:** Has its own web browser UI.
+
+## Difference 5: Resource usage
+
+- **Zeek:** Lightweight. Only text logs, so it needs less storage.
+- **Arkime:** Heavy. It stores full packets (more storage) and also needs Elasticsearch.
+
+
+                                                                     ========== Zeek (Bro) and Arkime (Moloch) for Data Analysis ===============
+
+ In cybersecurity and network monitoring, Zeek, Arkime, Wireshark, and Elasticsearch each play a distinct role in capturing, analyzing, and storing network traffic, rather than competing directly with one another.
+
+- Zeek and Arkime both are Linux tools, Zeek ek network analysis tool hai. that read pcap file and convert  traffic to intelligent logs.
+- Ye packets ko "connection.logs","DNS query", "HTTP request" jaise events me badalta hai, aur har event ki ek line likhta hai.
+- How Zeek work:
+     pcap file  ->  Zeek packets padhta hai  ->  connection pehchanta hai ->  protocol pehchanta hai (HTTP, DNS...)  ->  logs likhta hai
+- Zeek ek scripting language bhi deta hai, jisse aap apne rules likh sakte ho (jaise "10 se zyada alag ports par connection karne wale IP ko flag karo").
+
++------------+--------------------------------------------------------------+
+| Log file   | Kya hota hai                                                 |
++------------+--------------------------------------------------------------+
+| conn.log   | Har connection: kaun se IP se kaun se IP tak, kaun se port,  |
+|            | kitna data, kitni der, kaisa khatam hua                      |
++------------+--------------------------------------------------------------+
+| dns.log    | DNS ke sawaal aur jawab                                      |
++------------+--------------------------------------------------------------+
+| http.log   | HTTP requests: URL, method, user-agent, status code          |
++------------+--------------------------------------------------------------+
+| ssl.log    | HTTPS/TLS connections ki jaankari                            |
++------------+--------------------------------------------------------------+
+| files.log  | Jo files transfer hui, unka type aur hash                    |
++------------+--------------------------------------------------------------+
+| notice.log | Zeek ke hisaab se sandehjanak cheezein                       |
++------------+--------------------------------------------------------------+
+| weird.log  | Ajeeb ya galat tarah ka traffic                              |
++------------+--------------------------------------------------------------+
+
+        Network traffic  (ya aapki pcap files)
+                │
+       ┌────────┴─────────┐
+       ▼                  ▼
+     ZEEK            ARKIME CAPTURE
+  (analysis)          (recording)
+       │               │         │
+  log files        session      raw packets
+ (conn, http,      records      (PCAP files
+  dns...)             │          disk par)
+       │              │              │
+  Filebeat /          ▼              │
+  Logstash ──►  ELASTICSEARCH  ◄─────┘ (sirf location yaad rakhta hai)
+ (data bhejne        │
+  wala madadgar)     │
+              ┌──────┴────────┐
+              ▼               ▼
+       KIBANA/Dashboards   ARKIME VIEWER
+       (Zeek logs ka       (browser UI: search,
+        search aur graph)   packets download)
+                                 │
+                                 ▼  pcap download
+                             WIRESHARK
+                       (ek session ka gehra analysis)
+
+
+Note:
+Arkime, Elasticsearch ke bina kaam nahi karta. Elasticsearch (ya uska alternative OpenSearch) uska zaroori hissa hai.
+Zeek, Elasticsearch ke bina bhi chalta hai. Zeek apne aap sirf log files banata hai. Unhe Elasticsearch me bhejne ke liye ek alag madadgar (Filebeat ya Logstash) lagta hai. Zeek khud ye nahi bhejta.
+Elasticsearch me asli packets nahi hote. Arkime ke packets alag disk par PCAP files me rehte hain. Elasticsearch me sirf session ka record aur "packets kahan hain" ka pata hota hai.
+Kibana aur Arkime Viewer alag cheezein hain. Kibana Elasticsearch ka general UI hai (Zeek logs ke liye). Arkime ka apna viewer hai.
+Elasticsearch network ka koi tool nahi hai. Wo ek database aur search engine hai. Network ka kaam Zeek aur Arkime karte hain, Elasticsearch unka data sambhalta hai.
+
+================================================================================================================================
+
+Trick: Zeek is Big picture, Arkime  search, Wireshark depth analysis for specific packet.
+
+## As analyst step by step (on honeypot example)
+
+Maan lo aapko jaanna hai ki **date 10 ko honeypot 1 par kya hua** .
+
+| Step | Kya karte ho                                                                        | Kaun sa tool                                           |
+|:----:|:------------------------------------------------------------------------------------|:-------------------------------------------------------|
+| 1    | Poore din ka summary: kaun se IP ne sabse zyada connection kiye, kaun se ports par  | **Zeek** (`conn.log`) ya **Elasticsearch** me search   |
+| 2    | Suspicious IP mila, jaise `64.62.197.110`. Ab ye dekhna hai ki isne aur kya kiya    | **Arkime** (browser me `ip == 64.62.197.110`)          |
+| 3    | Iske saare sessions ek jagah dikhte hain: kab aaya, kaun se ports, kya maanga       | **Arkime**                                             |
+| 4    | Ek session ka gehra analysis chahiye: packets ke andar kya tha                      | **Arkime** se pcap download, phir **Wireshark** me kholo |
+| 5    | Dusre honeypots ya dusre dino me ye IP dikha ya nahi                                | **Elasticsearch / Arkime** (sab ek jagah indexed)      |
+
+
+
+
+
+
+
+=====================================================================================================================
+
+## 6. Kab kaunsa tool chahiye
+
+| Condition                                                      | what need                                                                                             |
+|:---------------------------------------------------------------|:------------------------------------------------------------------------------------------------------|
+| Ek ya do pcap files hain, aur ek-ek packet dekhna hai          | **Wireshark**                                                                                         |
+| Pcap files se jaldi summary chahiye (IPs, ports, HTTP requests) | **Zeek**                                                                                             |
+| Bahut saari pcap files (date 10, 18, 25...), browser me search karni hain | **Arkime** (+ Elasticsearch)                                                               |
+| Lakhon logs ko search aur graph me dekhna hai                  | **Elasticsearch + Kibana**                                                                            |
+| Sab kuch ek saath, tayyar setup                                | **Malcolm** (Zeek, Arkime aur OpenSearch ko jodta hai). Isme pcap upload karne ke tareeke uske docs me dekhna |
+
+
+
+
+
+
+------------------------------------------------------------------- Step by step guide to use Zeek and Arkime
+
+
+- check docker is working or not  
+      docker --version
+
+- pull the zeek images
+      docker pull zeek/zeek:lts
+
+- Go to destination path and create Directory, and 
+    cd C:\Users\P\Desktop\pcappapa\merged_output
+    mkdir zeek_10_hp1
+    docker run --rm -v "${PWD}:/data" -w /data/zeek_10_hp1 zeek/zeek:lts zeek -C -r /data/10_cdac_hp_1.pcap
+
+  
+     Hissa                                                            	Matlab
+     --rm	                                                     Kaam ke baad container hata do
+     -v "${PWD}:/data"	                                       Aapka merged_output folder container ke andar /data bana do
+     -w /data/zeek_10_hp1	                                     Zeek ko is folder me chalao (logs yahin banenge)
+     zeek -r /data/10_cdac_hp_1.pcap	                         Zeek ko ye pcap padhne ko kaho
+     -C	                                                       Checksum 
+
+ Note:  -C kyun: Aapke Wireshark me Checksum: ... [unverified] dikha tha. Computer apni network card se capture karne par aksar checksum galat dikhta hai (hardware offload).
+ Zeek by default aise packets ko kharab maan kar chhod deta hai. -C laga kar wo sab packets le leta hai.
+
+
+NOTE: An file is created "zeek_10_hp1" in which data like .. conn.log, weird.log, aur agar traffic ho to http.log, dns.log created..
+
+- Command:   to check the first 12 line:
+    Get-Content conn.log -TotalCount 12   
+
+- Command:  Har log me kitni entries hain (header ke bina):
+     Get-ChildItem *.log | ForEach-Object { "{0,-20} {1}" -f $_.Name, ((Get-Content $_ | Where-Object { $_ -notmatch '^#' }).Count) }
+
+- Command: 
+  Kisi chhote logs :  Get-Content http.log
+  for first line:     Get-Content sip.log -TotalCount 15
+
+- Command: IP, method aur URI:
+    docker run --rm -v "${PWD}:/data" -w /data zeek/zeek:lts sh -c "cat sip.log | zeek-cut id.orig_h method uri | sort | uniq -c | sort -rn | head -20"
+
+- Command: SNMP scanners version community 
+  docker run --rm -v "${PWD}:/data" -w /data zeek/zeek:lts sh -c "cat snmp.log | zeek-cut id.orig_h version community"
+
+- Command: Which ip come which time number of time (kaun sa IP kis port par sabse zyada baar aaya.)
+   cat conn.log | zeek-cut id.orig_h id.resp_p | sort | uniq -c | sort -rn | head
+                                              OR
+   docker run --rm -v "${PWD}:/data" -w /data zeek/zeek:lts sh -c "cat conn.log | zeek-cut id.orig_h id.resp_p | sort | uniq -c | sort -rn | head"
+ 
+
+- Command:  top 20 Attacker IP
+docker run --rm -v "${PWD}:/data" -w /data zeek/zeek:lts sh -c "cat conn.log | zeek-cut id.orig_h | sort | uniq -c | sort -rn | head -20"
+
+- Command: Attack kis honeypot IP par ho raha hai :
+
+  docker run --rm -v "${PWD}:/data" -w /data zeek/zeek:lts sh -c "cat conn.log | zeek-cut id.resp_h | sort | uniq -c | sort -rn | head -10"
+
+- Command: TCP ke top ports
+
+ docker run --rm -v "${PWD}:/data" -w /data zeek/zeek:lts sh -c "cat conn.log | zeek-cut proto id.resp_p | grep '^tcp' | sort | uniq -c | sort -rn | head -20"
+
+- Command: TCP connections kaise khatam hue-
+
+  docker run --rm -v "${PWD}:/data" -w /data zeek/zeek:lts sh -c "cat conn.log | zeek-cut proto conn_state | grep '^tcp' | sort | uniq -c | sort -rn"
+
+- Hours ke hisaab se (burst hai ya roz barabar):
+docker run --rm -v "${PWD}:/data" -w /data zeek/zeek:lts sh -c "cat conn.log | zeek-cut -d ts | cut -c1-13 | sort | uniq -c"
+
+                     =====================================================================  File Deep Analysis  ==============================
+
+
++--------------------+--------------------------------------+--------------------------------------------+
+| Log                | Kya hai                              | Honeypot me matlab                         |
++--------------------+--------------------------------------+--------------------------------------------+
+| conn.log           | Har connection ki ek line: kaun se   | Sabse zaroori. 4.1 MB, yaani hazaron       |
+|                    | IP, port, kitna data, kaise khatam   | connections. Zyada tar analysis yahin se   |
++--------------------+--------------------------------------+--------------------------------------------+
+| sip.log            | SIP (internet phone/VoIP, port 5060) | Doosra sabse bada. Scanners VoIP servers   |
+|                    | ke messages                          | dhoondh rahe the                           |
++--------------------+--------------------------------------+--------------------------------------------+
+| tunnel.log         | Tunnel wale packets (ek packet ke    | Alag tarah ka traffic. Dekhne layak        |
+|                    | andar doosra packet)                 |                                            |
++--------------------+--------------------------------------+--------------------------------------------+
+| dns.log            | DNS ke sawaal aur jawab              | Honeypot DNS server nahi hai, to ye        |
+|                    |                                      | scanners ke DNS probes ho sakte hain       |
++--------------------+--------------------------------------+--------------------------------------------+
+| ssl.log            | HTTPS/TLS connections ki jaankari    | Kisi ne secure connection ki koshish ki    |
++--------------------+--------------------------------------+--------------------------------------------+
+| weird.log          | Zeek ko jo cheezein ajeeb lagin      | Galat ya adhoori packets, protocol ki      |
+|                    |                                      | gadbad                                     |
++--------------------+--------------------------------------+--------------------------------------------+
+| ntp_private.log    | NTP (time protocol) ke "private"     | Aksar NTP scan se jude hote hain           |
+|                    | type ke messages                     |                                            |
++--------------------+--------------------------------------+--------------------------------------------+
+| ntp.log            | NTP ke normal messages               | Time server ke liye probes                 |
++--------------------+--------------------------------------+--------------------------------------------+
+| snmp.log           | SNMP (network device management, UDP | Scanners password jaise "community string" |
+|                    | 161)                                 | try karte hain                             |
++--------------------+--------------------------------------+--------------------------------------------+
+| ldap_search.log    | LDAP (directory service) ke search   | LDAP server dhoondhne wale probes          |
+|                    | requests                             |                                            |
++--------------------+--------------------------------------+--------------------------------------------+
+| kerberos.log       | Kerberos (Windows login system) ke   | Windows/AD server dhoondhne ke probes      |
+|                    | messages                             |                                            |
++--------------------+--------------------------------------+--------------------------------------------+
+| http.log           | HTTP requests                        | Bahut kam (1 ya 2). Jaise ek simple GET /  |
+|                    |                                      | request                                    |
++--------------------+--------------------------------------+--------------------------------------------+
+| analyzer.log       | Jab Zeek ka koi protocol-parser fail | Kuch traffic kisi service jaisa dikha par  |
+|                    | ya confuse hota hai                  | asli nahi tha                              |
++--------------------+--------------------------------------+--------------------------------------------+
+| packet_filter.log  | Zeek ne kaun sa capture filter use   | Sirf technical record, ignore
+
+
+Jo logs nahi bane, wo bhi kuch batate hain
+
++------------+------------------------------------------------------------+
+| Gayab log  | Matlab                                                     |
++------------+------------------------------------------------------------+
+| ssh.log    | Koi SSH handshake nahi hua. Aapne dekha tha ki port 22 par |
+|            | honeypot ne RST diya (port band)                           |
++------------+------------------------------------------------------------+
+| files.log  | Koi file transfer nahi dikha                               |
++------------+------------------------------------------------------------+
+| notice.log | Zeek ne koi khaas alert nahi diya                          |
++------------+------------------------------------------------------------+
+
+Note: 
+conn.log:  Big Picture (top IPs, ports, conn_state).
+sip.log:   kyunki ye doosra sabse bada hai, to kaun sa IP aur kya maanga.
+http.log, ssl.log: kaun asli request bhej raha hai.
+dns.log, snmp.log, ntp*.log, ldap_search.log, kerberos.log: kaun se service-probes aaye.
+tunnel.log, weird.log, analyzer.log: ajeeb cheezein.
+
+================================================================================ File -Analysis
+- 
+  conn_state : how connection was closed
+
+       Value	                         Matlab                                      	Honeypot me kya
+       S0                      	SYN gaya, koi jawab nahi	Scan,                     jawab nahi mila
+       REJ	                    SYN ke jawab me RST aaya	                          Port band tha, scan
+       SF                      	Normal connection,                                  theek se khatam	Asli baatcheet hui
+       RSTO / RSTR	            Connection RST se toda gaya                        	Aksar scan ya attack
+
+
+
+
+
+==============================================================================================
+Question: kaun sa IP sabse zyada aaya top 20 ips
+
+docker run --rm -v "${PWD}:/data" -w /data zeek/zeek:lts sh -c "cat conn.log | zeek-cut id.orig_h | sort | uniq -c | sort -rn | head -20"
+
+
+Command: conn.log se top 20 sabse active source IPs nikalna
+
+Hissa 1: Docker wala
+
++--------------------+----------------------------------------------------------------+
+| Part               | Matlab                                                         |
++--------------------+----------------------------------------------------------------+
+| docker run         | Ek naya container chalao                                       |
++--------------------+----------------------------------------------------------------+
+| --rm               | Kaam khatam hone par container apne aap delete ho jaye (kachra |
+|                    | nahi bachta)                                                   |
++--------------------+----------------------------------------------------------------+
+| -v "${PWD}:/data"  | Aapke current folder (${PWD}) ko container ke andar /data naam |
+|                    | se jod do, taaki container aapki conn.log dekh sake            |
++--------------------+----------------------------------------------------------------+
+| -w /data           | Container ke andar kaam /data folder mein shuru karo           |
++--------------------+----------------------------------------------------------------+
+| zeek/zeek:lts      | Kaunsi image use karni hai: Zeek ka official LTS version. Isme |
+|                    | zeek-cut pehle se installed hai                                |
++--------------------+----------------------------------------------------------------+
+| sh -c "..."        | Container ke andar quotes wali command shell se chalao         |
++--------------------+----------------------------------------------------------------+
+
+Hissa 2: Andar wali pipeline
+
++--------------------+----------------------------------------------------------------+
+| Step               | Kya karta hai                                                  |
++--------------------+----------------------------------------------------------------+
+| cat conn.log       | Poori log file padhta hai                                      |
++--------------------+----------------------------------------------------------------+
+| zeek-cut id.orig_h | Sirf ek column nikalta hai: id.orig_h = source IP (jisne       |
+|                    | connection shuru kiya)                                         |
++--------------------+----------------------------------------------------------------+
+| sort               | IPs ko order mein lagata hai, taaki same IPs ek saath aa       |
+|                    | jayein                                                         |
++--------------------+----------------------------------------------------------------+
+| uniq -c            | Same IPs ko ginta hai aur count aage laga deta hai (-c =       |
+|                    | count)                                                         |
++--------------------+----------------------------------------------------------------+
+| sort -rn           | Count ke hisaab se sort karta hai: -n number ki tarah, -r bade |
+|                    | se chhota                                                      |
++--------------------+----------------------------------------------------------------+
+| head -20           | Sirf upar ke 20 dikhata hai                                    |
++--------------------+----------------------------------------------------------------+
+
+
+
+
+Question: Kaun se ports par attack hua (id.resp_p)
+
+docker run --rm -v "${PWD}:/data" -w /data zeek/zeek:lts sh -c "cat conn.log | zeek-cut proto id.resp_p | grep -v '^icmp' | sort | uniq -c | sort -rn | head -20"
+
+Note:
+
+id.resp_p = honeypot ka port (jis par connection aaya).
+Maine saath me proto bhi liya, taaki dikhe ki ye tcp ka port hai ya udp ka (22 TCP aur 22 UDP alag cheez hain).
+grep -v '^icmp' ICMP ko hata deta hai. Ye zaroori hai, neeche wajah hai.
+
+"ICMP ki ek chhoti jaal (gotcha): ICMP me port hota hi nahi. Zeek id.orig_p me ICMP ka type aur id.resp_p me code daalta hai. Ping (echo request) ka type 8, code 0, to conn.log me id.resp_p = 0 dikhta hai. 
+Isko "port 0" mat samajhna. Isiliye ports ginte waqt ICMP hata dete hain."
+
+
+Question: Connection kaise khatam hue (conn_state)
+
+docker run --rm -v "${PWD}:/data" -w /data zeek/zeek:lts sh -c "cat conn.log | zeek-cut conn_state | sort | uniq -c | sort -rn"
+
+Note: Yahan head nahi lagaya, kyunki conn_state ki values kam hoti hain, sab dikh jayengi.
+
+Values ka matlab (Zeek ke docs ke hisaab se):
+
++-----------+----------------------------------------------+------------------------------------+
+| Value     | Matlab                                       | Honeypot me                        |
++-----------+----------------------------------------------+------------------------------------+
+| S0        | SYN gaya, koi jawab nahi mila                | Scan, jawab nahi                   |
++-----------+----------------------------------------------+------------------------------------+
+| REJ       | SYN ke jawab me RST aaya                     | Band port par scan                 |
++-----------+----------------------------------------------+------------------------------------+
+| RSTOS0    | Scanner ne SYN ke baad RST bheja, honeypot   | Scan ka ek tareeka                 |
+|           | ka SYN-ACK nahi dikha                        |                                    |
++-----------+----------------------------------------------+------------------------------------+
+| S1        | Connection bana, abhi tak khatam nahi hua    | Baatcheet shuru hui                |
++-----------+----------------------------------------------+------------------------------------+
+| SF        | Normal connection, theek se khatam           | Asli baatcheet (ya UDP ka jawab)   |
++-----------+----------------------------------------------+------------------------------------+
+| RSTO      | Connection bana, scanner ne RST se toda      | Scanner ne port khula paya aur     |
+|           |                                              | chhod diya                         |
++-----------+----------------------------------------------+------------------------------------+
+| RSTR      | Connection bana, honeypot ne RST se toda     | Honeypot ne tod diya               |
++-----------+----------------------------------------------+------------------------------------+
+| S2 / S3   | Ek taraf se band karne ki koshish, dusri     | Adhoora band hona                  |
+|           | taraf jawab nahi                             |                                    |
++-----------+----------------------------------------------+------------------------------------+
+| RSTRH     | Honeypot ka SYN-ACK aur RST dikha, scanner   | Capture beech me shuru hua         |
+|           | ka SYN nahi                                  |                                    |
++-----------+----------------------------------------------+------------------------------------+
+| SH / SHR  | SYN ke baad FIN, par handshake poora nahi    | Half-open scan                     |
++-----------+----------------------------------------------+------------------------------------+
+| OTH       | Shuru ka SYN dikha hi nahi, beech ka traffic | ICMP (ping) me aksar yahi dikhta   |
+|           |                                              | hai                                |
++-----------+----------------------------------------------+------------------------------------+
+
+
+
+Question: Kaun sa protocol (proto)
+
+docker run --rm -v "${PWD}:/data" -w /data zeek/zeek:lts sh -c "cat conn.log | zeek-cut proto | sort | uniq -c | sort -rn"
+
+Note: Sirf teen values aani chahiye: tcp, udp, icmp. Isse pata chalta hai ki traffic zyada tar ping hai, TCP scan hai ya UDP.
+
+
+
+Question: Kaun se band ports par sabse zyada scan hua (REJ):
+
+docker run --rm -v "${PWD}:/data" -w /data zeek/zeek:lts sh -c "cat conn.log | zeek-cut conn_state proto id.resp_p | grep '^REJ' | sort | uniq -c | sort -rn | head -20"
+
+
+
+Question: Kaun se TCP ports par honeypot ne handshake poora kiya (khule hue ports):
+
+docker run --rm -v "${PWD}:/data" -w /data zeek/zeek:lts sh -c "cat conn.log | zeek-cut proto conn_state id.resp_p | grep -E '^tcp.(SF|S1|RSTO|RSTR)' | sort | uniq -c | sort -rn | head -20"
+
+
+
+Question: Kaun se IP ne sabse zyada connection kiye?
+
+Question: Kaun se ports par scan hua?
+
+Question: Kitni HTTP requests aayin aur kya maangi gayi?
+
+Question: Attacker ne kya download ya upload kiya?
+
+Question: 10 se zyada alag ports par connection karne wale IP ko flag karo"?
+
+
+
+
+
+
+
+====================================================================================================================================================================================================================================================
+====================================================================================================================================================================================================================================================
+====================================================================================================================================================================================================================================================
+
+Arkime : Arkime ek system hai jo bahut saare pcap data ko store karke search karne layak banata hai, browser me.
+
+Pehle iska naam Moloch tha. Iske teen part hote hain:
+
+We can search in Arkime like  ip == 13.231.212.37 && port == 22
+
++----------------------------+--------------------------------------------------------------+
+| Part                       |                    Work                                      |
++----------------------------+--------------------------------------------------------------+
+| Capture                    | pcap padhta hai (live ya file se), sessions nikalta hai,     |
+|                            | packets disk par rakhta hai                                  |
++----------------------------+--------------------------------------------------------------+
+| Elasticsearch / OpenSearch | Har session ka index rakhta hai, taaki search tez ho         |
++----------------------------+--------------------------------------------------------------+
+| Viewer                     | Browser me web page: search karo, sessions dekho, pcap       |
+|                            | download karo                                                |
++----------------------------+--------------------------------------------------------------+
+
+
+
+- Differences in Zeek and Arkime
+
++---------------------+------------------------------------------+----------------------------------------+
+|                     | Zeek                                     | Arkime                                 |
++---------------------+------------------------------------------+----------------------------------------+
+| Kya deta hai        | Logs (text/JSON files)                   | Web page par search aur packets        |
++---------------------+------------------------------------------+----------------------------------------+
+| Kaise dekhte hain   | Command line, ya logs ko Excel/SIEM me   | Browser me                             |
++---------------------+------------------------------------------+----------------------------------------+
+| Packets rakhta hai? | Nahi, sirf jaankari                      | Haan, poore pcap packets               |
++---------------------+------------------------------------------+----------------------------------------+
+| Kaam                | Traffic ka vishleshan, detection,        | Search, jaanch, packets wapas dekhna   |
+|                     | scripting                                |                                        |
++---------------------+------------------------------------------+----------------------------------------+
+| Install             | Halka                                    | Bhaari (Elasticsearch bhi chahiye)     |
++---------------------+------------------------------------------+----------------------------------------+
+| Seekhna             | Thoda command-line aur scripting         | Browser, aasan                         |
++---------------------+------------------------------------------+----------------------------------------+
+
+
+
+
+================================================================ How to work with Arkime
+
+To work with Arkime need Elasticsearch/OpenSearch
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
