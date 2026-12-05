@@ -105,6 +105,7 @@ else
         echo "$package not installed"
 fi
 
+Note: like (gt,lt,lte,gte) need [] in if condition but command not need so we dont' use [] in this.
 
 
 
