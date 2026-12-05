@@ -5,3 +5,29 @@
   Read   - 
   Write-  
   Execute - Execution
+
+Coomands:
+
+- printenv: get all environment variable details
+- 
+
+1. intro shell:
+
+#!/bin/bash
+
+read -p "what is your name :" name
+
+echo  "my name is : $name"
+
+echo " $name become successful full stack software engineer"
+echo "$name got good package in lakh "
+echo "thanks god you fulfill $name all wishes"
+
+2. 
+
+#!/bin/bash
+
+echo "present working directory is: " $PWD
+echo "current logged in user is: $USER" 
+
+
