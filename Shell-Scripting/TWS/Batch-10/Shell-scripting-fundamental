@@ -1,10 +1,10 @@
-==================================================== Fundamental ========================================
+       ==================================================== Shell-Scripting ========================================
 
 - only 03 Operation perform in shell script
   
   Read   - 
   Write-  
-  Execute - Execution
+  Execute - Execution done by Shell scripting.
 
  
 
@@ -50,6 +50,26 @@ sudo systectl start   $servicename  -y
 echo "package is installed successful , you can check status : "
 sudo systemctl status $servicename
 
+
 4. 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
