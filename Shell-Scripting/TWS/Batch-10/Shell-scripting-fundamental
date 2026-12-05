@@ -66,6 +66,29 @@ fi
 Note: '-f' indicate the file or '-d' indicate to directory path
 
 
+echo "=================== Greter then and lesser than condtion ===================================="
+
+read -p "please enter first number : " a
+read -p "please enter second nuber : " b
+
+if [ $a -gt $b ]; then
+        echo "$a is bigger"
+else
+        echo "$b is bigger"
+fi
+
+Note: 
+'-gt  :  greter then' 
+'-lt  :  lesser then'
+'-gte : greter than equal'
+'-lte': less than equal'
+
+
+
+
+
+
+
 
 
 
