@@ -6,15 +6,16 @@
   Write-  
   Execute - Execution
 
-Coomands:
+ 
 
-- printenv: get all environment variable details
-- 
-
-1. intro shell:
+1. Variable:
 
 #!/bin/bash
 
+name= "user"
+echo "your name is $user"
+
+echo " user - input"
 read -p "what is your name :" name
 
 echo  "my name is : $name"
@@ -23,11 +24,15 @@ echo " $name become successful full stack software engineer"
 echo "$name got good package in lakh "
 echo "thanks god you fulfill $name all wishes"
 
-2. 
+2. Environment variable
+command : printenv
 
 #!/bin/bash
 
 echo "present working directory is: " $PWD
 echo "current logged in user is: $USER" 
+current shell is :  /bin/bash
+
+3. 
 
 
