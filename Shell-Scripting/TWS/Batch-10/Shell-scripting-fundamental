@@ -139,10 +139,61 @@ rm -f day{1..90}
 
 ================================
 
-for (( i=1; i<=10; i++ ))
+for (( i=10; i>=10; i-- ))
 do 
         echo "$i"
 done
+
+
+
+
+
+===========================================================================================================================================
+                            ================================ Quizzes =============================================
+===========================================================================================================================================
+
+question: A script needs to check for the existence of a configuration directory before proceeding.
+Which conditional statement correctly performs this check?
+Answer: 
+if [-d /etc/config ]; then
+.... fi
+
+question: Why is the Shebang line important in DevOps?
+Answer: It ensures portability by telling system which interpreter to use
+
+question: How do you limit the scope of a variable to exist only inside a function?
+Answer: Local Variable
+
+question: In a deployment script, which of the following is the correct syntax for assigning the output of the 'date' command to 
+a variable named 'TIMESTAMP'?
+answer: TIMESTAMP=$(date)
+
+question: How do you access/print the value of the variable PORT defined above?
+answer:
+PORT=8080
+echo $PORT
+
+question: How do you increment a counter variable in a while loop?
+answer: ((COUNT++))
+
+Example:
+COUNT=1
+while [ $COUNT -le 5 ]
+do
+    echo "Count: $COUNT"
+    ((COUNT++))
+done
+
+question: What command displays the shell you are currently using?
+echo $SHELL
+
+question: What is the primary purpose of using 'set -u' at the beginning of a production script?
+answer:treat unset variables as an error & exit, preventing potentially
+Jawab: set -u script ko unset (undefined) variable use karne par turant error ke saath rok deta hai.
+
+question: You use command grep "ERROR" syslog > error_log.txt in daily script to log server errors.
+Why does log file only contain errors from most recent run?
+
 
 
 
