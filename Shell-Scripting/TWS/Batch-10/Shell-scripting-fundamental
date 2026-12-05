@@ -206,6 +206,9 @@ question: A script named 'create_user.sh' is executed with command: ./create_use
 Inside the script, what does the special variable '$#' contain?
 answer: total number of arguments passed, which is 2
 
+question: How do you redirect Standard Error to the same destination as Standard Output?
+answer: Jawab: 2>&1 use karo.
+
 
 
 
