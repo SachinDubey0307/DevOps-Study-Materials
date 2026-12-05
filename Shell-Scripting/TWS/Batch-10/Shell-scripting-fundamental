@@ -21,7 +21,7 @@ read -p "what is your name :" name
 echo  "my name is : $name"
 
 echo " $name become successful full stack software engineer"
-echo "$name got good package in lakh "
+echo "$name got good package in 02 digits lakhs "
 echo "thanks god you fulfill $name all wishes"
 
 2. Environment variable
@@ -33,6 +33,23 @@ echo "present working directory is: " $PWD
 echo "current logged in user is: $USER" 
 current shell is :  /bin/bash
 
-3. 
+
+3. package installation script :
+
+#!/bin/bash
+
+read -p "Enter the package name , that you want to install:  " package
+
+echo "package installing is in progress  :" $package
+
+sudo apt-get update -y
+sudo apt-get install  $package -y
+
+read -p "Enter the service name ,that will start your installed packege service: " servicename
+sudo systectl start   $servicename  -y
+echo "package is installed successful , you can check status : "
+sudo systemctl status $servicename
+
+4. 
 
 
