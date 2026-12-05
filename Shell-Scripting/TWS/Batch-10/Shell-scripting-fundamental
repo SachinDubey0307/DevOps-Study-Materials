@@ -42,6 +42,13 @@ read -p "Enter the package name , that you want to install:  " package
 
 echo "package installing is in progress  :" $package
 
+if dpkg -s $package >/dev/null 2>&1 ; then
+        echo "$package is already install"
+        exit 1
+else
+        echo "$package installation is progressing..........."
+fi
+
 sudo apt-get update -y
 sudo apt-get install  $package -y
 
@@ -89,6 +96,14 @@ Note: use 'dpkg' for packages  like ""dpkg -s nginx""  or ""dpkg -s nginx >/dev/
 "" >/dev/null 2>&1"" redirects both standard output ( 1> ) and standard error ( 2> ) to /dev/null (discards all output), keeping the script clean.
 
 
+
+read -p "Enter the package name to check status :" package
+
+if dpkg -s $package >/dev/null 2>&1; then
+        echo "$package avaialable"
+else
+        echo "$package not installed"
+fi
 
 
 
