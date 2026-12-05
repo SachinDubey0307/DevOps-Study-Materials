@@ -196,7 +196,15 @@ Why does log file only contain errors from most recent run?
 answer: The redirection operator '>>' should
 have been used instead of '>'
 
-question: 
+question: How do you explicitly stop a script and indicate failure?
+Jawab: exit command ko non-zero status code ke saath use karo, jaise exit 1
+
+question: How do you write "OR" logic in a Bash if statement?
+answer: || operator
+
+question: A script named 'create_user.sh' is executed with command: ./create_user.sh admin dev.
+Inside the script, what does the special variable '$#' contain?
+answer: total number of arguments passed, which is 2
 
 
 
