@@ -193,6 +193,10 @@ Jawab: set -u script ko unset (undefined) variable use karne par turant error ke
 
 question: You use command grep "ERROR" syslog > error_log.txt in daily script to log server errors.
 Why does log file only contain errors from most recent run?
+answer: The redirection operator '>>' should
+have been used instead of '>'
+
+question: 
 
 
 
