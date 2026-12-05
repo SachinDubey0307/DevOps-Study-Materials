@@ -109,6 +109,41 @@ Note: like (gt,lt,lte,gte) need [] in if condition but command not need so we do
 
 
 
+5. Loops :
+
+#!/bin/bash
+
+<<disclamer
+we will use looping in this script
+we have some type of loops
+- for loop
+- do while
+disclamer
+
+for i in {1..5}
+do
+        read -p "enter the user name :" user
+        sudo useradd -m $user
+        echo "$user added succussfully"
+done
+
+=============================
+for i in {1..90}
+do
+        mkdir -p day$i
+done
+
+or 
+mkdir day{1..90}
+rm -f day{1..90}
+
+================================
+
+for (( i=1; i<=10; i++ ))
+do 
+        echo "$i"
+done
+
 
 
 
