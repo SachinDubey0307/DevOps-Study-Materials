@@ -55,7 +55,7 @@ sudo systemctl status $servicename
 
 #!/bin/bash
 
-echo "Check if file exits or not"
+echo "=================== Check if file exits or not" ==============================="
 
 if [ -f "/etc/passwd" ] && [ -d "/home/ubuntu/script" ]; then
         echo "file and directory both present"
@@ -82,6 +82,12 @@ Note:
 '-lt  :  lesser then'
 '-gte : greter than equal'
 '-lte': less than equal'
+
+echo "=================== Check package install or not" ==============================="
+Note: use 'dpkg' for packages  like ""dpkg -s nginx""  or ""dpkg -s nginx >/dev/null""     
+                                          AND
+"" >/dev/null 2>&1"" redirects both standard output ( 1> ) and standard error ( 2> ) to /dev/null (discards all output), keeping the script clean.
+
 
 
 
