@@ -51,7 +51,19 @@ echo "package is installed successful , you can check status : "
 sudo systemctl status $servicename
 
 
-4. 
+4. If-then (conditional)
+
+#!/bin/bash
+
+echo "Check if file exits or not"
+
+if [ -f "/etc/passwd" ] && [ -d "/home/ubuntu/script" ]; then
+        echo "file and directory both present"
+else
+        echo "condition not satisfied"
+fi
+
+Note: '-f' indicate the file or '-d' indicate to directory path
 
 
 
