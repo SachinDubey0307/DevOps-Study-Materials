@@ -1,5 +1,5 @@
 # Python Data Types
-
+"""
 Every value in Python has a **data type**. Use `type(x)` to check it.
 
 ## Text Type
@@ -63,3 +63,4 @@ Every value in Python has a **data type**. Use `type(x)` to check it.
 x = 20
 print(type(x))   # <class 'int'>
 ```
+"""
