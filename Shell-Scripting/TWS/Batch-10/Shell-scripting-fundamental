@@ -156,8 +156,51 @@ do
         echo "$i"
 done
 
+===========================================================================================================================================
+                                     ================= Arguments ================
+===========================================================================================================================================
+
+                ./hello.sh  ram    siyam  aman
+argument no.       0         1      2      3    
+Execution          $0        $1     $2     $3
+
+script: 
+#!/bin/bash
+
+<< arguments
+echo "
+zero argument is :   $0
+first argument is :  $1
+second argument is : $2 
+third argument is :  $3 
+fourth argument is : $4 
+fifth argument is :  $5
+"
+arguments
+
+echo "============== Package Installation ============= "
+
+#read -p "enter the package name to installation:" $1
+
+sudo apt-get update && sudo apt-get install $1 -y
+
+echo "package installation is in process ,, checking the system ::::"
+
+if dpkg -s $1 >/dev/null 2>&1
+then
+        echo "$1 already installed"
+        exit 1
+else
+        echo "$1 is installing,, checking the all process :"
+        read -p "enter the service name to install with package: " $servicename
+        sudo apt-get install $servicename
+        sudo systemctl start $servicename
+        echo "package installation successful, You can check status below::"
+        sudo systemctl status $servicename
+fi
 
 
+ 
 
 
 ===========================================================================================================================================
