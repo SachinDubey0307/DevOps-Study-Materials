@@ -159,14 +159,16 @@ done
 ===========================================================================================================================================
                                      ================= Arguments ================
 ===========================================================================================================================================
+Concept of taking argument by shell script:
 
                 ./hello.sh  ram    siyam  aman
 argument no.       0         1      2      3    
 Execution          $0        $1     $2     $3
 
-script: 
-#!/bin/bash
 
+Demo-Script 1: 
+
+#!/bin/bash
 << arguments
 echo "
 zero argument is :   $0
@@ -198,6 +200,28 @@ else
         echo "package installation successful, You can check status below::"
         sudo systemctl status $servicename
 fi
+
+============
+Demo-Script 2: 
+
+if [ $# -eq 0 ]
+then
+        echo "please enter the arguments with execution.."
+        exit 1
+elif [ -f $1 ]
+then 
+        echo "file exit"
+else 
+        echo "file doesnt' exit"
+fi
+
+
+Note:  '$#'   - for total arguments (numerical from) 
+        "$@"  - all argument will print 
+
+ Use case of arguments: 
+ - Multiple package installation by o1 variable
+ - Multiple useradd
 
 
  
