@@ -217,11 +217,53 @@ fi
 
 
 Note:  '$#'   - for total arguments (numerical from) 
-        "$@"  - all argument will print 
+        "$@"  - all argument name will print 
 
- Use case of arguments: 
+
+========= Use case of arguments: 
  - Multiple package installation by o1 variable
  - Multiple useradd
+
+
+===========================================================================================================================================
+                            ================================ Function =============================================
+===========================================================================================================================================
+
+Demo-Script 1: 
+#!/bin/bash
+
+<<Disclaimer
+In this script we will learn to use function call 
+Disclaimer
+
+userCreation() {
+        read -p "Enter the user name :" user
+
+        if id "$user" &>/dev/null;
+        then
+                echo "user already exit"
+                exit 1
+        else
+                read -p "Enter the Password : " password
+                sudo useradd -m $user -p $password
+                echo  "$user created successfully"
+                echo  "$user id detail is:" 
+                id $user
+        fi
+}
+
+userCreation
+
+
+Note: if you want to use this function in other file
+Demo-Script 2:
+
+#!/bin/bash
+source "./function.sh"
+userCreation
+
+Demo-Script 3:
+
 
 
  
