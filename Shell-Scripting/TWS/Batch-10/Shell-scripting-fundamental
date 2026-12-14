@@ -262,9 +262,21 @@ Demo-Script 2:
 source "./function.sh"
 userCreation
 
-Demo-Script 3:
 
 
+===========================================================================================================================================
+                                     ================= Error - Handling ================
+===========================================================================================================================================
+
+#!/bin/bash
+
+#set -e 
+
+mkdir errorHanding  &>/dev/null  || echo "directory already exit"
+exit 1
+echo "do production work"
+
+#<error detected > || { fallback logic to handle error;anather logic; anther logic;so on
 
  
 
