@@ -276,7 +276,10 @@ mkdir errorHanding  &>/dev/null  || echo "directory already exit"
 exit 1
 echo "do production work"
 
+Remember:
 #<error detected > || { fallback logic to handle error;anather logic; anther logic;so on
+#try || catch
+#set -e
 
  
 
