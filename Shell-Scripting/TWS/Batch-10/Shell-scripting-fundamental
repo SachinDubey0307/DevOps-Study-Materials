@@ -134,18 +134,154 @@ do
 done
 
 or 
+======= Directories Creation
 mkdir day{1..90}
 rm -f day{1..90}
 
+=======  File Creation
+ touch file{1..5}.txt                
+ rm -r file{1..5}.txt
+
+==================== File itration from current folder or others ================"
+
+for file in ./*.txt
+do 
+        echo "$file"
+done
+
 ================================
 
-for (( i=10; i>=10; i-- ))
+for (( i=0; i>=10; i-- ))
 do 
         echo "$i"
 done
 
+===========================================================================================================================================
+                                     ================= Arguments ================
+===========================================================================================================================================
+Concept of taking argument by shell script:
+
+                ./hello.sh  ram    siyam  aman
+argument no.       0         1      2      3    
+Execution          $0        $1     $2     $3
 
 
+Demo-Script 1: 
+
+#!/bin/bash
+<< arguments
+echo "
+zero argument is :   $0
+first argument is :  $1
+second argument is : $2 
+third argument is :  $3 
+fourth argument is : $4 
+fifth argument is :  $5
+"
+arguments
+
+echo "============== Package Installation ============= "
+
+#read -p "enter the package name to installation:" $1
+
+sudo apt-get update && sudo apt-get install $1 -y
+
+echo "package installation is in process ,, checking the system ::::"
+
+if dpkg -s $1 >/dev/null 2>&1
+then
+        echo "$1 already installed"
+        exit 1
+else
+        echo "$1 is installing,, checking the all process :"
+        read -p "enter the service name to install with package: " $servicename
+        sudo apt-get install $servicename
+        sudo systemctl start $servicename
+        echo "package installation successful, You can check status below::"
+        sudo systemctl status $servicename
+fi
+
+============
+Demo-Script 2: 
+
+if [ $# -eq 0 ]
+then
+        echo "please enter the arguments with execution.."
+        exit 1
+elif [ -f $1 ]
+then 
+        echo "file exit"
+else 
+        echo "file doesnt' exit"
+fi
+
+
+Note:  '$#'   - for total arguments (numerical from) 
+        "$@"  - all argument name will print 
+
+
+========= Use case of arguments: 
+ - Multiple package installation by o1 variable
+ - Multiple useradd
+
+
+===========================================================================================================================================
+                            ================================ Function =============================================
+===========================================================================================================================================
+
+Demo-Script 1: 
+#!/bin/bash
+
+<<Disclaimer
+In this script we will learn to use function call 
+Disclaimer
+
+userCreation() {
+        read -p "Enter the user name :" user
+
+        if id "$user" &>/dev/null;
+        then
+                echo "user already exit"
+                exit 1
+        else
+                read -p "Enter the Password : " password
+                sudo useradd -m $user -p $password
+                echo  "$user created successfully"
+                echo  "$user id detail is:" 
+                id $user
+        fi
+}
+
+userCreation
+
+
+Note: if you want to use this function in other file
+Demo-Script 2:
+
+#!/bin/bash
+source "./function.sh"
+userCreation
+
+
+
+===========================================================================================================================================
+                                     ================= Error - Handling ================
+===========================================================================================================================================
+
+#!/bin/bash
+
+#set -e 
+
+mkdir errorHanding  &>/dev/null  || echo "directory already exit"
+exit 1
+echo "do production work"
+
+Remember:
+#<error detected > || { fallback logic to handle error;anather logic; anther logic;so on
+#try || catch
+#set -e
+
+ 
 
 
 ===========================================================================================================================================
