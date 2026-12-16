@@ -38,5 +38,4 @@ else:
 
   # Python - Slicing Strings
 
-  
 
