@@ -30,3 +30,13 @@ txt = "The best things in life are free!"
 print("free" in txt)
 print ("me" not in txt)
 
+if "free" in txt:
+  print("Yes, 'free' is present.")
+else:
+  print("No, 'free' is NOT present.")
+
+
+  # Python - Slicing Strings
+
+  
+
