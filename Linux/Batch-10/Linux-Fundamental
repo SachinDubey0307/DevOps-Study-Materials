@@ -275,9 +275,13 @@ Output : all row will come
 Filesystem      Size    Used
 /dev/root       19G     3.0G
 
-- awk {'print $1'} zookeeper.log | head -5                -- Top 5
+- awk {'print $1'} zookeeper.log | head -5                                   -- Top 5
 
-- cat zookeeper.log | awk '{print $1}'                    -- first column
+- cat zookeeper.log | awk '{print $1}'                                       -- first column
+
+-  awk 'NR<=5 {print $1,$2,$7,$8,$9}' zookeeper.log                          -- Top 5 
+
+- awk 'NR>=5&&NR<=15 {print $1,$2,$7,$8,$9}' zookeeper.log                   -- between 05 to 15 rows
 
 - 
 
