@@ -275,6 +275,10 @@ Output : all row will come
 Filesystem      Size    Used
 /dev/root       19G     3.0G
 
+- awk {'print $1'} zookeeper.log | head -5                -- Top 5
+
+- cat zookeeper.log | awk '{print $1}'                    -- first column
+
 - 
 
 
