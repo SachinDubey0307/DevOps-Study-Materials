@@ -266,6 +266,16 @@ Note: Change the file ownship to user (Owner) and group.
 
  
 
+======================================= Awk command ===========================
+
+- df -h | awk {'print $1,$2'}
+
+-  df -h |awk '{print $1 "\t" $2 "\t" $3}'
+Output : all row will come
+Filesystem      Size    Used
+/dev/root       19G     3.0G
+
+- 
 
 
 
