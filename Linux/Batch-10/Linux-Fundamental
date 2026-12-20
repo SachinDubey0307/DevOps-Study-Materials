@@ -275,15 +275,35 @@ Output : all row will come
 Filesystem      Size    Used
 /dev/root       19G     3.0G
 
-- awk {'print $1'} zookeeper.log | head -5                                   -- Top 5
+- awk {'print $1'} zookeeper.log | head -5                                                           -- Top 5
 
-- cat zookeeper.log | awk '{print $1}'                                       -- first column
+- cat zookeeper.log | awk '{print $1}'                                                               -- first column
 
--  awk 'NR<=5 {print $1,$2,$7,$8,$9}' zookeeper.log                          -- Top 5 
+- awk 'NR<=5 {print $1,$2,$7,$8,$9}' zookeeper.log                                                   -- Top 5 (NR = Row)
 
-- awk 'NR>=5&&NR<=15 {print $1,$2,$7,$8,$9}' zookeeper.log                   -- between 05 to 15 rows
+- awk 'NR>=5&&NR<=15 {print $1,$2,$7,$8,$9}' zookeeper.log                                           -- between 05 to 15 rows
+
+- awk '$1=="2015-07-29"{print $1,$2,$3,$6,$7,$8,$9}' zookeeper.log                                   -- only 2015-07-29 data
+
+- awk '$1>="2015-07-29"&&$1<="2015-8-24"{print $1,$2,$3,$7,$8,$9}' zookeeper.log                     -- $ is column number
+
+-  awk '$1>="2015-07-29"&&$1<="2015-8-24"{print $1,$2,$7,$8,$9}' zookeeper.log |wc -l                
+
+- df -h | awk 'NR==2{print $5}'
+
+- awk '/INFO/{print $1,$2,$4}' zookeeper.log                                                         -- only infor or warn or others logs
+
+-  awk 'NR=200&&/WARN/{print $1,$2,$4}' zookeeper.log
+
+- awk '$1=="2015-07-29"&&/WARN/{print $1,$2,$4}' zookeeper.log |wc - l                               -- with specific date data
 
 - 
+
+Note: NR == Row
+      $  == Column
+
+
+
 
 
 
