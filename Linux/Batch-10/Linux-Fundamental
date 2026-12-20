@@ -266,7 +266,7 @@ Note: Change the file ownship to user (Owner) and group.
 
  
 
-======================================= Awk command ===========================
+======================================= Awk command  ===========================
 
 - df -h | awk {'print $1,$2'}
 
@@ -298,6 +298,12 @@ Filesystem      Size    Used
 - awk '$1=="2015-07-29"&&/WARN/{print $1,$2,$4}' zookeeper.log |wc - l                               -- with specific date data
 
 - awk '/WARN/ && $1=="2015-07-29" {print $1,$2,$7,$8}' zookeeper.log > july-29-warning-logs.log      -- make file.log for detailing
+
+- awk '/authentication failure/ {print $1,$2,$3,$6,$7,$8}' application.log                           -- filtering the resources
+                     or
+- awk '/shubham/ {print $1}' /etc/passwd
+
+
 
 Note: NR == Row 
       $  == Column
