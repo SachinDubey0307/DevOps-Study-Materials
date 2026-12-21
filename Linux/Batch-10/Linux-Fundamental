@@ -308,6 +308,48 @@ Filesystem      Size    Used
 Note: NR == Row 
       $  == Column
 
+- This script give you system detail information:
+
+system_details.sh :
+
+#!/bin/bash
+<<Usages
+this shell script gives you
+- Ram usesed details
+- strrage details
+- to check top process details
+Usages
+
+check_ram_usage()
+{
+         free -h | awk 'NR==2{print $4}'
+}
+
+check_storage()
+{
+         df -h |awk 'NR==2{print $4}'
+}
+
+check_top_process()
+{
+        ps aux --sort=-%mem | head -n 2
+        ps aux --sort=-%mem | awk 'NR==2{print $1,$2,$3,$4}'
+}
+
+check_details()
+{
+        echo "Ram usage detail is:"
+        check_ram_usage
+
+        echo "storage usage detail is:"
+        check_storage
+
+        echo "Top process deatils is:"
+        check_top_process
+}
+
+check_details
+
 
 
 
