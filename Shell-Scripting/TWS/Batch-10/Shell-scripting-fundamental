@@ -343,7 +343,113 @@ Inside the script, what does the special variable '$#' contain?
 answer: total number of arguments passed, which is 2
 
 question: How do you redirect Standard Error to the same destination as Standard Output?
-answer: Jawab: 2>&1 use karo.
+answer:  2>&1 
+
+question: What is the correct way to write the numerical comparison if [ $count > 5 ] in Bash to prevent it from creating an empty file named '5'?
+Answer: if [ $count -gt 5 ]
+
+question: In the context of DevOps, why are shell scripts often described as the 'glue' that connects different tools?
+Answer: they are used to automate sequential operations among different tools
+
+queestion: How do you declare an associative array in Bash?
+Answer: declare -A array
+
+question: In production scripts, why is set -u critical when using rm -rf $DIRECTORY/*?
+
+Answer: Prevents deleting root directory if DIRECTORY is unset
+
+question: What is the primary benefit of using functions in a complex shell script?
+
+Answer: Functions allow for code reuse & improve script readability
+
+question: In a function, what's the difference between $1 inside vs outside the function?
+
+Answer: Inside function: function's 1st argument; Outside: script's 1st argument
+
+question: Why is it important to check if a directory exists before creating it?
+
+Answer: To ensure Idempotency
+
+Note: 
+1. Atomicity (all or nothing)
+Ek operation ya to poora hoga, ya bilkul nahi. Beech mein fail hua to sab undo ho jata hai.
+Example: bank transfer mein A ke account se paise kate, lekin B ke account mein nahi pahunche. Atomicity ensure karti hai ki ya dono kaam honge, ya dono nahi.
+
+2. Consistency
+Transaction ke baad database valid state mein rehna chahiye, saare rules (constraints, foreign keys) follow hon.
+Example: transfer ke baad total paisa wahi rehna chahiye. Balance negative nahi ho sakta agar rule mana karta hai.
+
+3. Durability
+Ek baar transaction commit ho gaya, to data permanent hai, chahe server crash ho ya bijli chali jaye. Data disk par safe likha jata hai.
+Example: "Payment successful" dikh gaya, to server restart ke baad bhi wo record milega.
+
+4. Idempotency
+Same operation ko kitni bhi baar chalao, final result same rahe, aur extra side effects na hon.
+
+example: 
+mkdir -p /var/backup   # 1 baar chalao ya 10 baar, result same
+mkdir /var/backup      # dusri baar error dega (idempotent nahi)
+
+Remember:
+Atomicity = poora ya kuch nahi
+Consistency = rules na toote
+Durability = commit ke baad data safe
+Idempotency = baar-baar chalao, result same
+
+question: What happens if you check $? two commands later?
+
+Answer:  Only holds exit code of immediately preceding command meands hold the exit code for any errror if comes.
+
+qustion: If [[ "$STATUS" == "success" ]]; then, why quote "$STATUS"?
+
+Answer:  Handles values with spaces or special characters
+
+Note: Quotes ke bina variable ki value mein space ya special character ho to shell usse alag-alag words mein tod deta hai (word splitting),
+aur comparison galat ho sakta hai ya error aa sakta hai. Quotes lagane se poori value ek hi string maani jati hai.
+
+STATUS="not success"
+[ $STATUS == "success" ]     # error: too many arguments
+[ "$STATUS" == "success" ]   # work fine
+
+question: In the context of "Command Substitution," what is the specific function of the $(command) syntax?
+
+Answer:It stores the output of the command into a variable
+
+question: Regarding conditional syntax, why does the text recommend [[ ... ]] over the older [ ... ] syntax?
+
+Answer: It is the modern, powerful Bash version
+
+question: Which command makes a variable available to child scripts or processes?
+
+Answer:  export
+
+Note: export variable ko environment mein daal deta hai, isliye us shell se chalne wali child scripts aur processes use dekh sakti hain. 
+Bina export ke variable sirf current shell tak rehta hai.
+
+example:
+
+# parent.sh
+NAME="Sachin"
+export CITY="Bhopal"
+./child.sh
+
+# child.sh
+echo "Name: $NAME"   # khali aayega (export nahi kiya)
+echo "City: $CITY"   # Bhopal aayega
+
+question: Why should you always quote variables in file operations (e.g., "$VAR")?
+
+Answer: To handle filenames containing spaces
+Note: Bina quotes ke shell variable ki value ko space par tod deta hai (word splitting), to ek filename do alag filenames ban jata hai.
+Example:
+FILE="my report.txt"
+
+rm $FILE        # rm "my" aur "report.txt" dhundhega, galat
+rm "$FILE"      # sahi, poora "my report.txt" ek filename maana jayega
+
+question: Which external tool does the text explicitly mention for scanning code for syntax errors and bad practices?
+
+Answer: ShellCheck   (sudo apt-get install shellcheck)
 
 
 
