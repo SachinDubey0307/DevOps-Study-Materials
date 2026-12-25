@@ -1,4 +1,89 @@
 
-                                         ==================== Kubernetes Fundamental ====================
+                                 ==================== Kubernetes Fundamental ====================
+
+
+
+                       kubectl
+                          |
+                          v
++---------------------- MASTER ----------------------+
+|                                                    |
+|  +-----------+            +------------------+     |
+|  | Scheduler |<---------->|                  |     |
+|  +-----------+            |                  |     |
+|                           |                  |     |
+|  +------+                 |    API Server    |     |
+|  | etcd |<--------------->|                  |     |
+|  +------+                 |                  |     |
+|                           |                  |     |
+|  +--------------------+   |                  |     |
+|  | Controller Manager |<->|                  |     |
+|  +--------------------+   +---------+--------+     |
+|                                     |              |
++-------------------------------------|--------------+
+                                      |
+                                      v
++----------------------- NODE (multiple) ------------+
+|                                                    |
+|  +---------+        +-----+  +-----+  +-----+      |
+|  | Kubelet |------->| Pod |  | Pod |  | Pod |      |
+|  +---------+        +-----+  +-----+  +-----+      |
+|                                                    |
+|  +---------------+                                 |
+|  | Service Proxy |<-------------------------- User |
+|  +---------------+                                 |
+|                                                    |
++----------------------------------------------------+
+
+<==== CNI Network: Flannel, Calico, Cilium, etc. ====>
+NOTE:  'Weave Net' is no longer maintained since Weaveworks shut down, so avoid it for new clusters.
+
+## Components
+
+### Master (Control Plane)
+
+| Component | Purpose |
+|-----------|---------|
+| **API Server** | The cluster's entry point. `kubectl` and all other components talk to it. |
+| **etcd** | Key-value store that holds the entire cluster state. |
+| **Scheduler** | Decides which Node a new Pod should run on, based on available resources. |
+| **Controller Manager** | Keeps the cluster in its desired state (for example, recreates a Pod if it crashes). |
+
+### Worker Node
+
+| Component | Purpose |
+|-----------|---------|
+| **Kubelet** | Agent running on each Node. It takes instructions from the API Server and starts and monitors Pods. |
+| **Service Proxy (kube-proxy)** | Manages networking rules and routes user traffic to the correct Pod. |
+| **Pods** | The smallest deployable unit, which runs one or more containers. |
+
+### Networking (CNI Plugins)
+
+CNI (Container Network Interface) plugins give Pods their network and let them communicate across Nodes.
+
+| Plugin | Notes |
+|--------|-------|
+| **Flannel** | Simple overlay network, easy to set up. Good for learning and small clusters. No network policy support. |
+| **Calico** | Supports Network Policies and BGP routing. Widely used in production. |
+| **Cilium** | eBPF-based networking, security, and observability. Can replace kube-proxy. |
+| **Antrea** | Open vSwitch based, with Network Policy support. |
+| **Canal** | Flannel networking combined with Calico network policies. |
+
+Cloud-managed options also exist: **AWS VPC CNI** (EKS), **Azure CNI** (AKS), and **GKE's built-in CNI**.
+
+
+## Request Flow
+
+1. The user runs a command with `kubectl`.
+2. The request reaches the **API Server**.
+3. The API Server saves the desired state in **etcd**.
+4. The **Scheduler** picks a suitable Node for the Pod.
+5. The **Kubelet** on that Node starts the Pod.
+6. The **Controller Manager** keeps checking that the actual state matches the desired state.
+7. User traffic reaches the Pod through the **Service Proxy**.
+
+
+
+
 
 
