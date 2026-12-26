@@ -165,10 +165,11 @@ kubectl version --client
 
 docker --version && kind --version && kubectl version
 
-5. Cluster means yamal file configuration have to written inwhich all cluster detail will be.. 
+5. Cluster means yamal file
 Note: Everything in kubernetes in manifest file (configuration written in ymal confiugration.)
 
-mkdir kubernetes => vim kind_config.yml
+- Command:  
+  mkdir kubernetes => vim kind_config.yml
 
 """
 kind: Cluster
@@ -189,7 +190,8 @@ nodes:
     image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
 """
 
-- kind create cluster --config kind_config.yml
+- Command:
+kind create cluster --config kind_config.yml
 
 - Verify cluster working or not:
   kubectl cluster-info 
