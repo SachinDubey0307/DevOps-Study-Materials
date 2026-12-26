@@ -123,7 +123,8 @@ newgrp docker
 """
 
 2. KIND Installation in Linux
-NOTE: search kind cluster in Google:
+
+NOTE: search kind cluster in Google:  "" https://kind.sigs.k8s.io/docs/user/quick-start/#installation ""
 """
 Linux:
 # For AMD64 / x86_64
@@ -141,8 +142,10 @@ kind --version
 """
 
 3. Kubectl Installation for cluster management:
+
 NOTE: search kubectl installation in Linux (as per machine) on Google:
 
+"""
 # 1. Download (x86_64 / arm64 auto-detect)
 ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
 curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/$ARCH/kubectl"
@@ -155,8 +158,12 @@ rm kubectl
 
 # 4. Verify
 kubectl version --client
- 
 
+"""
+
+4. Verify all installation:
+
+docker --version && kind --version && kubectl version
 
 
 
