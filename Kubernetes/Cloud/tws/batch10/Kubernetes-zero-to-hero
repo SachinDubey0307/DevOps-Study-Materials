@@ -194,8 +194,27 @@ nodes:
 kind create cluster --config kind_config.yml
 
 - Verify cluster working or not:
+   """
   kubectl cluster-info 
   kubectl cluster-info --context kind-tws-cluster 
+  Note: CoreDNS is service which help to interct each other via container name means DNS via name resolution.
+
+  Kubectl config get-contexts
+  (help to know about , have multiple container(cluster) , and onwhich you are right now )
+
+  kubectl config set-context --cluster=kind-my-cluster --current 
+  ( Multiple cluster available and have to help to choose onwhich you want to work)
+   """
+
+- Kind- kubernetes in docker so, docker all commands work here like
+  """
+  docker ps
+  docker images
+  docker exec -it master-plane<docker_id> bash
+  Note: In master plan you will get all processes like etcd,schedular and api info. by Top command
+  """
+
+- 
 
 
 
