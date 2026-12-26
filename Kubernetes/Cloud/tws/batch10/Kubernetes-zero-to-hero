@@ -109,6 +109,16 @@ Cloud-managed options also exist: **AWS VPC CNI** (EKS), **Azure CNI** (AKS), an
 . Ranchar: 
    On Production manage multiple cluster.
 
+
+                         =============================== How to create Cluster =======================
+
+Refer Repo: https://github.com/SachinDubey0307/kubestarter
+Note: everthings work on docker (also k8's) so install docker first
+
+
+
+  
+
    
 
 
