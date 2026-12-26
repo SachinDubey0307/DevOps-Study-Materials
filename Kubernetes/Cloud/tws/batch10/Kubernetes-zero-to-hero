@@ -115,6 +115,49 @@ Cloud-managed options also exist: **AWS VPC CNI** (EKS), **Azure CNI** (AKS), an
 Refer Repo: https://github.com/SachinDubey0307/kubestarter
 Note: everthings work on docker (also k8's) so install docker first
 
+1. Docker Installation:
+"""
+sudo apt-get install docker.io
+sudo usermod -aG docker $USER
+newgrp docker
+"""
+
+2. KIND Installation in Linux
+NOTE: search kind cluster in Google:
+"""
+Linux:
+# For AMD64 / x86_64
+[ $(uname -m) = x86_64 ] && curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64
+
+# Give them Executable permission
+chmod +x ./kind
+
+# Move kind to /user/local/bin/kind
+sudo mv ./kind /usr/local/bin/kind
+
+# check version
+kind --version
+
+"""
+
+3. Kubectl Installation for cluster management:
+NOTE: search kubectl installation in Linux (as per machine) on Google:
+
+# 1. Download (x86_64 / arm64 auto-detect)
+ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
+curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/$ARCH/kubectl"
+
+# 2. Install
+sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+
+# 3. Cleanup
+rm kubectl
+
+# 4. Verify
+kubectl version --client
+ 
+
+
 
 
   
