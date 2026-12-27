@@ -373,7 +373,7 @@ spec:
   kubectl scale deployment node-app-deployment -n nodeapp-ns --replicas=10 
 
 
-  ==================== Node- App service yaml manifest =============
+  ===================== Node- App service yaml manifest =============
 
   1. service.yml
 
