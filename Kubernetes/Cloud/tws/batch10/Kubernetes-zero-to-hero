@@ -398,6 +398,14 @@ spec:
  result: i got 01 ip to access all your deployment.yml containers
  NAME              TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
 nodeapp-service   ClusterIP   10.96.236.192   <none>        8085/TCP   2m52s
+
+
+kubectl port-forward svc/nodeapp-service -n nodeapp-ns 8085:8085 --address=0.0.0.0
+Remember:
+8085 : 8085
+  |      |
+  |      +--> Service ka port (YAML mein "port: 8085")
+  +---------> EC2 ka port (jahan kubectl chal raha hai)
   
 
               
