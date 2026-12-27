@@ -393,6 +393,7 @@ spec:
 """
 
  kubectl get svc -n nodeapp-ns
+ kubectl get all -n nodeapp-ns  (Get all detail in this Namespace)
  
  result: i got 01 ip to access all your deployment.yml containers
  NAME              TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
