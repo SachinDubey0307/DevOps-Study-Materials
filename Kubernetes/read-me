@@ -28,7 +28,7 @@ spec:
       targetPort: 8080
 
 Access: http://backend-service (from another Pod in the cluster)
-2. NodePort (open a door on every node)
+2. NodePort (open a door on every node, a port is assign to worker node)
 Analogy: A building with several entrances. You open the same numbered side door (say, door 30080) on every building, and anyone who knows the address can walk in.
 How it works: Kubernetes opens the same port (30000-32767) on every node. Traffic hitting NodeIP:NodePort is forwarded to your Pods.
 Real use: Quick testing, local clusters like Minikube, or small setups without a cloud load balancer.
