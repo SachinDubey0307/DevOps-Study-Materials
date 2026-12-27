@@ -1,6 +1,6 @@
 
                                  ==================== Kubernetes Fundamental ====================
-
+Note: Alway use yaml lint (google) for validate your yaml
 
 
                        kubectl
@@ -362,8 +362,13 @@ spec:
 
  kubectl apply -f deployment.yml
  kubectl get pods -n nodeapp-ns
+ kubectl get deployment -n nodeapp-ns
+ Note: kubectl apply -f deployment.yml --dry-run=client
+ this command use for testing before apply the file.
+ 
  result:
  Its scalable means alway run 05 containers
+ 
 
               
 
