@@ -304,8 +304,32 @@ Note: you need to create security group inbound rule for 8081 then access app by
 
 
 
+  ==================== Deployment and services  Manifest in Kubernetes ========================
 
-    
+  Note: this app is not scalable so.. need deployment manifest(yml) and assigning one ip to multiple replikas, we use service manifest(yml)
+
+  # Namespace, Deployment, Replicas and Service
+
+                                                   Users
+                                                   | | |
++------------------------------ NAMESPACE ---------v-v-v----------------+
+|                                                  | | |                |
+|  +-------------------------- DEPLOYMENT ---------v-v-v-------------+  |
+|  |     Pod 1         Pod 2         Pod 3         Pod 4             |  |
+|  |   +-------+     +-------+     +-------+     +-------+           |  |
+|  |   | Nginx |<----| Nginx |<----| Nginx |<----| Nginx |           |  |
+|  |   +-------+     +-------+     +-------+     +-------+           |  |
+|  |    port 80       port 80       port 80       port 80            |  |
+|  |                                                                 |  |
+|  +-------^---------------------------------------------------------+  |
+|          |                   Replicas (clone)                         |
+|     +---------+                                                       |
+|     | Service |--------------------[ 80 ]                             |
+|     +---------+                                                       |
++-----------------------------------------------------------------------+
+
+
+
               
 
 
