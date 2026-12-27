@@ -329,7 +329,7 @@ Note: you need to create security group inbound rule for 8081 then access app by
 +-----------------------------------------------------------------------+
 
 
-  ==================== Node- App deployment by kubernetes =============
+  ==================== Node- App deployment yaml manifest =============
 
 1. deployment.yml
 
@@ -367,8 +367,37 @@ spec:
  this command use for testing before apply the file.
  
  result:
- Its scalable means alway run 05 containers
+ Its scalable means alway run 05 containers , you can temporary scale the deployment as per needs but its not..
+ always run 10 (default put 5 in deployment yaml file)
+ commands:
+  kubectl scale deployment node-app-deployment -n nodeapp-ns --replicas=10 
+
+
+  ==================== Node- App service yaml manifest =============
+
+  1. service.yml
+
+ """
+ kind: Service
+apiVersion: v1
+metadata:
+    name: nodeapp-service
+    namespace: nodeapp-ns
+spec:
+    selector:
+        app: node
+    ports:
+        - protocol: TCP
+          port: 8085                Service ka port (cluster ke andar is port par Service ko call karte hain)
+          targetPort: 8000          container ka port (Pod ke andar app jis port par sun raha hai,containerPort: 8000 se match hona chahiya)
+"""
+
+ kubectl get svc -n nodeapp-ns
  
+ result: i got 01 ip to access all your deployment.yml containers
+ NAME              TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+nodeapp-service   ClusterIP   10.96.236.192   <none>        8085/TCP   2m52s
+  
 
               
 
