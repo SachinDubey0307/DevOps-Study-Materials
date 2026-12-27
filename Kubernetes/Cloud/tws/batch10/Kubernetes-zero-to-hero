@@ -490,8 +490,103 @@ Service discovery aur load balancing                          	Service aur CoreD
 Self-healing (failed Pod ko dobara banana)	                    ReplicaSet / Controller Manager, aur Kubelet (failed container restart)
 Automated rollouts aur rollbacks                               	Deployment (kubectl rollout undo)
 
- 
+11. Deployment Strategy:
+1. Rolling Update (default)
+Idea: Purane pods ko dheere-dheere naye pods se badalna. App hamesha chalti rehti hai, zero downtime.
+example:
+spec:
+  replicas: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1          # ek time par 1 extra pod bana sakte ho
+      maxUnavailable: 1    # ek time par max 1 pod band ho sakta hai
 
+kubectl set image deployment/node-app-deployment node=sachindubey03/node-app:v2 -n nodeapp-ns
+kubectl rollout status deployment/node-app-deployment -n nodeapp-ns
+kubectl rollout undo deployment/node-app-deployment -n nodeapp-ns   # problem ho to wapas
+flaws: Update ke beech mein kuch time v1 aur v2 dono saath chalte hain.
+
+2. In-place (Recreate)
+Idea: Pehle saare purane pods band, phir naye bana do. Beech mein downtime aata hai.
+
+example:
+spec:
+  strategy:
+    type: Recreate
+
+ Use: Jab v1 aur v2 ek saath nahi chal sakte (jaise database schema badal raha ho), ya dev/test environment mein.
+ Flaws: Downtime.
+ Note: "In-place" ka asli matlab VM/server par hota hai: usi server par purana code replace kar dena (jaise AWS CodeDeploy in-place). 
+ Kubernetes mein iska sabse paas ka tareeka Recreate hai.
+
+ 3. Blue-Green
+Idea: Do poore environment: Blue (abhi live, v1) aur Green (naya, v2). Green ko test karo,
+phir Service ka selector badal kar ek second mein saara traffic Green par bhej do.
+Example:
+
+# blue-deployment.yml (v1)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-blue
+  namespace: nodeapp-ns
+spec:
+  replicas: 5
+  selector:
+    matchLabels: { app: node, version: blue }
+  template:
+    metadata:
+      labels: { app: node, version: blue }
+    spec:
+      containers:
+        - name: node
+          image: sachindubey03/node-app:v1
+          ports:
+            - containerPort: 8000
+---
+# green-deployment.yml (v2): same, bas name: node-green, version: green, image :v2
+---
+# service.yml
+apiVersion: v1
+kind: Service
+metadata:
+  name: nodeapp-service
+  namespace: nodeapp-ns
+spec:
+  selector:
+    app: node
+    version: blue        # <-- yahi switch hai
+  ports:
+    - port: 8085
+      targetPort: 8000
+
+
+Send Traffic Green : kubectl patch svc nodeapp-service -n nodeapp-ns -p '{"spec":{"selector":{"app":"node","version":"green"}}}'
+Rollback: selector wapas blue kar do, instant.
+ Use: Jab instant switch aur instant rollback chahiye.
+Flaws: Do guna resources (dono environments chalte hain).
+
+4. Canary
+Idea: Naya version pehle thode se users (jaise 10%) ko dikhao. Sab theek ho to dheere-dheere badhao. Naam "coal mine ki canary" se aaya hai, 
+jo khatre ka pehle signal deti hai.
+
+# stable: 9 replicas (v1), labels: app: node, track: stable
+# canary: 1 replica  (v2), labels: app: node, track: canary
+
+Service ka selector sirf app: node rakho (track nahi), to traffic dono deployments ke pods par pahunchta hai. 
+9 aur 1 pods ka matlab lagbhag 90% v1, 10% v2.
+
+# Canary theek chala to badhao
+kubectl scale deployment node-canary --replicas=5 -n nodeapp-ns
+kubectl scale deployment node-stable --replicas=5 -n nodeapp-ns
+
+# Problem aaye to canary hata do
+kubectl delete deployment node-canary -n nodeapp-ns
+
+Use: Jab naye version ko pehle thode real users par test karna ho.
+Remember: Replica ratio se traffic split approximate hota hai. Exact percentage (jaise 5%) ke liye Ingress (NGINX canary annotations),
+Istio or Argo Rollouts use karte hain.
 
 
 
