@@ -263,7 +263,51 @@ kind create cluster --config kind_config.yml
      NAME        READY    STATUS    RESTARTS   AGE
      nginx-pod    1/1     Running     0       2m19s
 
-4.
+4. 
+ kubectl port-forward pod/nginx-pod -n nginx-ns 8081:80 --address=0.0.0.0
+ Note: you need to create security group inbound rule for 8081 then access app by 0.0.0.0:8081
+       in Local machine it will work on "localhost:8081"
+
+  ==================== Flask- App deployment by kubernetes =============
+
+1. namespace.yml:
+
+kind: Namespace
+apiVersion: v1
+metadata:
+    name: flaskapp-ns
+    
+2. Pod- manifest(yml)
+
+kind: Pod
+apiVersion: v1
+metadata:
+    name: flaskapp-pod
+    namespace: flaskapp-ns
+
+spec:
+    containers:
+        - name: flaskapp-pod
+          image: sachindubey03/flaskapp:latest
+          ports:
+              - containerPort: 80
+
+kubectl apply -f flask-app-pod.yml
+kubectl get pods -n flaskapp-ns
+Result: 
+NAME           READY   STATUS   RESTARTS        AGE
+flaskapp-pod  1/1     Running     0            2m19s
+
+kubectl port-forward pod/flaskapp-pod -n flaskapp-ns 8083:80 --address=0.0.0.0
+Note: you need to create security group inbound rule for 8081 then access app by 0.0.0.0:8083
+       in Local machine it will work on "localhost:8083"
+
+
+
+
+    
+              
+
 
 
         
