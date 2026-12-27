@@ -481,6 +481,17 @@ Bina CNI ke nodes NotReady rehte hain aur Pods ContainerCreating mein atke rehte
 
 Command: kubectl get pods -n kube-system | grep -E "kindnet|calico|flannel|cilium"
 
+10. Which is not a core feature of Kubernetes?
+
+Answer: Acting as a database for application business data
+
+Feature	                                                           who done
+Service discovery aur load balancing                          	Service aur CoreDNS
+Self-healing (failed Pod ko dobara banana)	                    ReplicaSet / Controller Manager, aur Kubelet (failed container restart)
+Automated rollouts aur rollbacks                               	Deployment (kubectl rollout undo)
+
+ 
+
 
 
 
