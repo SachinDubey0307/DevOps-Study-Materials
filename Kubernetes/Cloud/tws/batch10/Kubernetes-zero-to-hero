@@ -392,6 +392,7 @@ spec:
           targetPort: 8000          container ka port (Pod ke andar app jis port par sun raha hai,containerPort: 8000 se match hona chahiya)
 """
 
+ kubectl apply -f service.yml
  kubectl get svc -n nodeapp-ns
  kubectl get all -n nodeapp-ns  (Get all detail in this Namespace)
  
