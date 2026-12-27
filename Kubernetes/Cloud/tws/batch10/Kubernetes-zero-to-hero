@@ -407,6 +407,84 @@ Remember:
   |      |
   |      +--> Service ka port (YAML mein "port: 8085")
   +---------> EC2 ka port (jahan kubectl chal raha hai)
+
+  Note:  
+  EC2 port: 8085 
+  Service port 8085  
+  container  8000
+
+
+
+
+
+  ------------------------------------------------------------------------------------------------------------------------------
+
+
+1.Which statement about the API server is true?
+Answer: It directly communicates with etcd and exposes the REST API
+
+2.What is the main responsibility of the container runtime on a node?
+Answer: Pulling images and running containers
+
+3.Which step in the Pod creation flow is performed immediately after the API server validates and writes the Pod to etcd?
+Answer: kube-scheduler detects an unscheduled Pod
+
+4.What is the default port on which the Kubernetes API server listens?
+Answer: 6443
+
+Note: 
+6443	kube-apiserver
+2379	etcd (client requests)
+2380	etcd (peer communication)
+10250	Kubelet API
+10257	kube-controller-manager
+10259	kube-scheduler
+443	Normal HTTPS port (not Kubernetes default)
+
+5. kubeconfig?
+Answer: A configuration file containing clusters, users & contexts for kubectl
+kubeconfig ek YAML file hai (default: ~/.kube/config), jisse kubectl ko pata chalta hai ki kaunse cluster se, 
+kis user ki tarah, aur kis namespace mein baat karni hai.
+
+kubectl config view                      # poori kubeconfig (secrets chhupa ke)
+kubectl config get-contexts              # saare contexts
+kubectl config current-context           # abhi kaunsa active hai
+kubectl config use-context <name>        # context badlo
+kubectl config set-context --current --namespace=nodeapp-ns   # default namespace badlo
+
+6.What does the -w flag do in the command kubectl get pods -w?
+kubectl get pods -n nodeapp-ns -w
+Answer: Watches Pod changes and streams live kubectl get pods output
+Note: -w (--watch) pehle current Pods ki list dikhata hai, phir terminal khula rakhta hai aur Pods mein koi bhi badlav (status, restarts, naya Pod, delete) hote hi nayi line print karta hai. 
+Band karne ke liye Ctrl+C.
+
+7. What is the primary purpose of the command kubectl describe pod <pod-name>?
+Answer: To show detailed information about Pod, including events and status
+kubectl describe pod Pod ki poori detail dikhata hai: node, IP, labels, container image, ports, status, restart count, aur sabse kaam ki cheez neeche Events section (image pull hua ya nahi, 
+schedule hua ya nahi, kyun fail hua).
+Trobleshooting:
+kubectl get pods -n nodeapp-ns                       # status
+kubectl describe pod <pod> -n nodeapp-ns             # Events reson
+kubectl logs <pod> -n nodeapp-ns                     # app logs
+
+8.Which best describes the role of the kube-controller-manager?
+
+Answer: Runs all controllers that reconcile actual state toward desired state
+kube-controller-manager ek process hai jisme kai controllers (Deployment, ReplicaSet, Node, Job, etc.) chalte hain. Ye hamesha actual state ko desired state se compare karta hai, 
+aur farak ho to theek karta hai. Ise reconciliation loop kehte hain.
+
+9.Which of the following is true about CNI plugins in this context?
+
+Answer: They must be installed for Pod-to-Pod communication
+Kubernetes khud Pod networking nahi deta. CNI plugin (Flannel, Calico, Cilium, etc.) Pods ko IP deta hai aur nodes ke beech Pod-to-Pod communication enable karta hai. 
+Bina CNI ke nodes NotReady rehte hain aur Pods ContainerCreating mein atke rehte hain.
+
+Command: kubectl get pods -n kube-system | grep -E "kindnet|calico|flannel|cilium"
+
+
+
+
+  
   
 
               
