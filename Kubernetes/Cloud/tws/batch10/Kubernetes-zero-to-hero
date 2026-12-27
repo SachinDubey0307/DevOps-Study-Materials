@@ -275,7 +275,7 @@ kind create cluster --config kind_config.yml
 kind: Namespace
 apiVersion: v1
 metadata:
-    name: flaskapp-ns
+    name: nodeapp-ns
     
 2. Pod- manifest(yml)
 
@@ -283,30 +283,30 @@ kind: Pod
 apiVersion: v1
 metadata:
     name: flaskapp-pod
-    namespace: flaskapp-ns
+    namespace: nodeapp-ns
 
 spec:
     containers:
         - name: flaskapp-pod
-          image: sachindubey03/flaskapp:latest
+          image: sachindubey03/node-app:latest
           ports:
-              - containerPort: 80
+              - containerPort: 8000
 
 kubectl apply -f flask-app-pod.yml
 kubectl get pods -n flaskapp-ns
 Result: 
 NAME           READY   STATUS   RESTARTS        AGE
-flaskapp-pod  1/1     Running     0            2m19s
+node-pod        1/1     Running     0            2m19s
 
-kubectl port-forward pod/flaskapp-pod -n flaskapp-ns 8083:80 --address=0.0.0.0
-Note: you need to create security group inbound rule for 8081 then access app by 0.0.0.0:8083
+kubectl port-forward pod/flaskapp-pod -n flaskapp-ns 8000:8000 --address=0.0.0.0
+Note: you need to create security group inbound rule for 8081 then access app by 0.0.0.0:8000
        in Local machine it will work on "localhost:8083"
 
 
 
   ==================== Deployment and services  Manifest in Kubernetes ========================
 
-  Note: this app is not scalable so.. need deployment manifest(yml) and assigning one ip to multiple replikas, we use service manifest(yml)
+  Note: this app is not scalable so.. need deployment manifest(yml) and assigning one ip to multiple replicas, we use service manifest(yml)
 
   # Namespace, Deployment, Replicas and Service
 
@@ -329,6 +329,41 @@ Note: you need to create security group inbound rule for 8081 then access app by
 +-----------------------------------------------------------------------+
 
 
+  ==================== Node- App deployment by kubernetes =============
+
+1. deployment.yml
+
+"""
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+    name: node-app-deployment
+    namespace: nodeapp-ns
+    labels:
+        app: node
+spec:
+    replicas: 5
+    selector:
+        matchLabels:
+            app: node
+    template:
+        metadata:
+            name: node-pod
+            namespace: nodeapp-ns
+            labels:
+                app: node
+        spec:
+            containers:
+                - name: node
+                  image: sachindubey03/node-app
+                  ports:
+                      - containerPort: 8000
+"""
+
+ kubectl apply -f deployment.yml
+ kubectl get pods -n nodeapp-ns
+ result:
+ Its scalable means alway run 05 containers
 
               
 
