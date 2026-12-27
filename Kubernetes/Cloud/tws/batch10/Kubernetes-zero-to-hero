@@ -169,7 +169,7 @@ docker --version && kind --version && kubectl version
 Note: Everything in kubernetes in manifest file (configuration written in ymal confiugration.)
 
 - Command:  
-  mkdir kubernetes => vim kind_config.yml
+  mkdir kubernetes => cd kubernetes => vim kind_config.yml
 
 """ Cluster Configuration """
 
@@ -216,7 +216,58 @@ kind create cluster --config kind_config.yml
   Note: In master plan you will get all processes like etcd,schedular and api info. by Top command
   """
 
-- 
+       ====================  Full process to Application deploye by kubernetes ===============
+
+  ==================== Nginx App deployment by kubernetes =============
+ NameSpace: Use for Logical sepration for application
+ 
+ 1.Type of NameSpace:
+   a. Default : without NS pod
+   b. Kube-node-lease: Har node ka "Lease" object yahan hota hai. Node har kuch second mein heartbeat bhejta hai,
+      jisse control plane jaanta hai ki node zinda hai
+   c. Kube-Public : Sabke padhne ke liye public data (bina login ke bhi). Aksar khali rehta hai
+   d. kube-System: k8 cluster related service, Kubernetes ke apne system components yahan chalte hain: API server, scheduler, 
+      controller manager, etcd, kube-proxy, CoreDNS
+   e. Local-path-storage: storage related,, Sirf kind (aur kuch local clusters) mein hota hai. Local Path Provisioner yahan chalta hai,
+      jo PVC ke liye storage banata hai
+        
+2. Creating Namespace Manifest(yml):
+    """
+    kind: Namespace
+    apiVersion: v1
+    metadata:
+        name: nginx-ns
+
+    """
+    kubectl apply -f namespace.yml 
+    kubectl get ns
+
+3. Creating Pod Manifest(yml):
+
+    """
+    kind: Pod
+    apiVersion: v1
+    metadata:
+        name: nginx-pod
+        namespace: nginx-ns
+        spec:
+            containers:
+                - name: nginx
+                  image: nginx:latest
+                  ports:
+                      - containerPort: 80       
+      """
+     kubectl apply -f nginx-pod.yml
+     kubectl get pod -n nginx-ns
+     Result: 
+     NAME        READY    STATUS    RESTARTS   AGE
+     nginx-pod    1/1     Running     0       2m19s
+
+4.
+
+
+        
+         
 
 
 
