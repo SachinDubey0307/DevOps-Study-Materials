@@ -291,6 +291,7 @@ this script will take backups of your data and keep rotation policy to take late
 Useages
 
 function arguments {
+
         echo "this script will take argument like : ./backup.sh <sourcefile> <Dest. file>"
 }
 
@@ -303,6 +304,7 @@ timestamp=$(date '+%y:%h:%d:%H:%M:%S')
 backups=$2
 
 function backups {
+
         zip -r "${backups}/backup_${timestamp}.zip" "${data}" >/dev/null
 
         if [ $? -eq 0 ]; then
@@ -317,9 +319,8 @@ function rotation {
          echo "${backups[@]}" >/dev/null
         if [ "${#backups[@]}" -gt 5 ]; then
                 echo "performing ratation for 05 days"
-                  
                 backups_to_remove=("${backups[@]:5}")
-                echo "${backups_to_remove[@]}"
+                echo "${backups_to_remove[@]}" >/dev/null
 
                 for backup in "${backups_to_remove[@]}";
                 do
