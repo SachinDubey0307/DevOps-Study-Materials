@@ -285,7 +285,52 @@ Remember:
                                      ================= Production Backup & Log Rotation  ================
 ===========================================================================================================================================
 
+#!/bin/bash
+<<Useages
+this script will take backups of your data and keep rotation policy to take latest 5 records
+Useages
 
+function arguments {
+        echo "this script will take argument like : ./backup.sh <sourcefile> <Dest. file>"
+}
+
+if [ $# -eq 0 ]; then
+        arguments
+fi
+
+data=$1
+timestamp=$(date '+%y:%h:%d:%H:%M:%S')
+backups=$2
+
+function backups {
+        zip -r "${backups}/backup_${timestamp}.zip" "${data}" >/dev/null
+
+        if [ $? -eq 0 ]; then
+                echo "${timestamp} ,back up successfully completed.."
+        else
+                echo " ${timestamp} back up not done,some issue there in backup script,please check the script.."
+        fi
+}
+
+function rotation {
+        backups=($(ls -t "${backups}/backup_"*.zip 2>/dev/null))
+         echo "${backups[@]}" >/dev/null
+        if [ "${#backups[@]}" -gt 5 ]; then
+                echo "performing ratation for 05 days"
+                  
+                backups_to_remove=("${backups[@]:5}")
+                echo "${backups_to_remove[@]}"
+
+                for backup in "${backups_to_remove[@]}";
+                do
+                             rm -f ${backup}
+                done
+
+        fi
+}
+
+backups
+rotation
 
 
 
