@@ -1,0 +1,614 @@
+
+                                 ==================== Kubernetes Fundamental ====================
+Note: Alway use yaml lint (google) for validate your yaml
+
+
+                       kubectl
+                          |
+                          v
++---------------------- MASTER ----------------------+
+|                                                    |
+|  +-----------+            +------------------+     |
+|  | Scheduler |<---------->|                  |     |
+|  +-----------+            |                  |     |
+|                           |                  |     |
+|  +------+                 |    API Server    |     |
+|  | etcd |<--------------->|                  |     |
+|  +------+                 |                  |     |
+|                           |                  |     |
+|  +--------------------+   |                  |     |
+|  | Controller Manager |<->|                  |     |
+|  +--------------------+   +---------+--------+     |
+|                                     |              |
++-------------------------------------|--------------+
+                                      |
+                                      v
++----------------------- NODE (multiple) ------------+
+|                                                    |
+|  +---------+        +-----+  +-----+  +-----+      |
+|  | Kubelet |------->| Pod |  | Pod |  | Pod |      |
+|  +---------+        +-----+  +-----+  +-----+      |
+|                                                    |
+|  +---------------+                                 |
+|  | Service Proxy |<-------------------------- User |
+|  +---------------+                                 |
+|                                                    |
++----------------------------------------------------+
+
+<==== CNI Network: Flannel, Calico, Cilium, etc. ====>
+NOTE:  'Weave Net' is no longer maintained since Weaveworks shut down, so avoid it for new clusters.
+
+## Components
+
+### Master (Control Plane)
+
+| Component | Purpose |
+|-----------|---------|
+| **API Server** | The cluster's entry point. `kubectl` and all other components talk to it. |
+| **etcd** | Key-value store that holds the entire cluster state. |
+| **Scheduler** | Decides which Node a new Pod should run on, based on available resources. |
+| **Controller Manager** | Keeps the cluster in its desired state (for example, recreates a Pod if it crashes). |
+
+### Worker Node
+
+| Component | Purpose |
+|-----------|---------|
+| **Kubelet** | Agent running on each Node. It takes instructions from the API Server and starts and monitors Pods. |
+| **Service Proxy (kube-proxy)** | Manages networking rules and routes user traffic to the correct Pod. |
+| **Pods** | The smallest deployable unit, which runs one or more containers. |
+
+### Networking (CNI Plugins)
+
+CNI (Container Network Interface) plugins give Pods their network and let them communicate across Nodes.
+
+| Plugin | Notes |
+|--------|-------|
+| **Flannel** | Simple overlay network, easy to set up. Good for learning and small clusters. No network policy support. |
+| **Calico** | Supports Network Policies and BGP routing. Widely used in production. |
+| **Cilium** | eBPF-based networking, security, and observability. Can replace kube-proxy. |
+| **Antrea** | Open vSwitch based, with Network Policy support. |
+| **Canal** | Flannel networking combined with Calico network policies. |
+
+Cloud-managed options also exist: **AWS VPC CNI** (EKS), **Azure CNI** (AKS), and **GKE's built-in CNI**.
+
+
+## Request Flow
+
+1. The user runs a command with `kubectl`.
+2. The request reaches the **API Server**.
+3. The API Server saves the desired state in **etcd**.
+4. The **Scheduler** picks a suitable Node for the Pod.
+5. The **Kubelet** on that Node starts the Pod.
+6. The **Controller Manager** keeps checking that the actual state matches the desired state.
+7. User traffic reaches the Pod through the **Service Proxy**.
+
+
+                      ========================== Kubernetes Cluster (How to Create) ===================
+
+. Kubeadm : Allow to create Bare-metal k8's Cluster.
+   Create some instances (VMs) and install this tool to use Kubernetes
+   
+. Kind(k8's in docker) : able to create multiple docker container in one machine
+    - Its work like replike of kubernetes inwhich one master node and multiple worker nodes.
+    -  Node means containers (master and workers )
+    
+. MiniKube:
+   Create an Server (instance) and create docker container init and run and k8's container init.
+   
+. Vind(vCluster in Docker):
+  - Ye vCluster (Loft Labs) ka ek feature hai, aur ye kind (Kubernetes in Docker) jaisa local Kubernetes cluster tool hai.
+  - vind ek poora Kubernetes cluster Docker containers ke andar chalata hai, bina cloud account, bina existing cluster aur bina kubeadm ke.
+    Bas Docker chal raha ho, to ek minute ke andar cluster ready ho sakta hai.
+    
+. Aws (EKS) /Azure(AKS)/GCP(GKE)/Utho Clouds:
+   - Master nodes gives by Cloud provider means you need to create instance and run your workloads on it.
+   
+. Killerkode (interctive Env) :
+   Online help to create cluster
+   
+. Ranchar: 
+   On Production manage multiple cluster.
+
+
+                         =============================== How to create Cluster =======================
+
+Refer Repo: https://github.com/SachinDubey0307/kubestarter
+Note: everthings work on docker (also k8's) so install docker first
+
+1. Docker Installation:
+"""
+sudo apt-get install docker.io
+sudo usermod -aG docker $USER
+newgrp docker
+"""
+
+2. KIND Installation in Linux
+
+NOTE: search kind cluster in Google:  "" https://kind.sigs.k8s.io/docs/user/quick-start/#installation ""
+"""
+Linux:
+# For AMD64 / x86_64
+[ $(uname -m) = x86_64 ] && curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64
+
+# Give them Executable permission
+chmod +x ./kind
+
+# Move kind to /user/local/bin/kind
+sudo mv ./kind /usr/local/bin/kind
+
+# check version
+kind --version
+
+"""
+
+3. Kubectl Installation for cluster management:
+
+NOTE: search kubectl installation in Linux (as per machine) on Google:
+
+"""
+# 1. Download (x86_64 / arm64 auto-detect)
+ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
+curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/$ARCH/kubectl"
+
+# 2. Install
+sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+
+# 3. Cleanup
+rm kubectl
+
+# 4. Verify
+kubectl version --client
+
+"""
+
+4. Verify all installation:
+
+docker --version && kind --version && kubectl version
+
+5. Cluster means yamal file
+Note: Everything in kubernetes in manifest file (configuration written in ymal confiugration.)
+
+- Command:  
+  mkdir kubernetes => cd kubernetes => vim kind_config.yml
+
+""" Cluster Configuration """
+
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: tws-cluster
+
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+
+  - role: worker
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+
+  - role: worker
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+
+  - role: worker
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    
+"""
+
+- Command:
+kind create cluster --config kind_config.yml
+
+- Verify cluster working or not:
+   """
+  kubectl cluster-info 
+  kubectl cluster-info --context kind-tws-cluster 
+  Note: CoreDNS is service which help to interct each other via container name means DNS via name resolution.
+
+  Kubectl config get-contexts
+  (help to know about , have multiple container(cluster) , and onwhich you are right now )
+
+  kubectl config set-context --cluster=kind-my-cluster --current 
+  ( Multiple cluster available and have to help to choose onwhich you want to work)
+   """
+
+- Kind- kubernetes in docker so, docker all commands work here like
+  """
+  docker ps
+  docker images
+  docker exec -it master-plane<docker_id> bash
+  Note: In master plan you will get all processes like etcd,schedular and api info. by Top command
+  """
+
+       ====================  Full process to Application deploye by kubernetes ===============
+
+  ==================== Nginx App deployment by kubernetes =============
+ NameSpace: Use for Logical sepration for application
+ 
+ 1.Type of NameSpace:
+   a. Default : without NS pod
+   b. Kube-node-lease: Har node ka "Lease" object yahan hota hai. Node har kuch second mein heartbeat bhejta hai,
+      jisse control plane jaanta hai ki node zinda hai
+   c. Kube-Public : Sabke padhne ke liye public data (bina login ke bhi). Aksar khali rehta hai
+   d. kube-System: k8 cluster related service, Kubernetes ke apne system components yahan chalte hain: API server, scheduler, 
+      controller manager, etcd, kube-proxy, CoreDNS
+   e. Local-path-storage: storage related,, Sirf kind (aur kuch local clusters) mein hota hai. Local Path Provisioner yahan chalta hai,
+      jo PVC ke liye storage banata hai
+        
+2. Creating Namespace Manifest(yml):
+    """
+    kind: Namespace
+    apiVersion: v1
+    metadata:
+        name: nginx-ns
+
+    """
+    kubectl apply -f namespace.yml 
+    kubectl get ns
+
+3. Creating Pod Manifest(yml):
+
+    """
+    kind: Pod
+    apiVersion: v1
+    metadata:
+        name: nginx-pod
+        namespace: nginx-ns
+        spec:
+            containers:
+                - name: nginx
+                  image: nginx:latest
+                  ports:
+                      - containerPort: 80       
+      """
+     kubectl apply -f nginx-pod.yml
+     kubectl get pod -n nginx-ns
+     Result: 
+     NAME        READY    STATUS    RESTARTS   AGE
+     nginx-pod    1/1     Running     0       2m19s
+
+4. 
+ kubectl port-forward pod/nginx-pod -n nginx-ns 8081:80 --address=0.0.0.0
+ Note: you need to create security group inbound rule for 8081 then access app by 0.0.0.0:8081
+       in Local machine it will work on "localhost:8081"
+
+  ==================== Flask- App deployment by kubernetes =============
+
+1. namespace.yml:
+
+kind: Namespace
+apiVersion: v1
+metadata:
+    name: nodeapp-ns
+    
+2. Pod- manifest(yml)
+
+kind: Pod
+apiVersion: v1
+metadata:
+    name: flaskapp-pod
+    namespace: nodeapp-ns
+
+spec:
+    containers:
+        - name: flaskapp-pod
+          image: sachindubey03/node-app:latest
+          ports:
+              - containerPort: 8000
+
+kubectl apply -f flask-app-pod.yml
+kubectl get pods -n flaskapp-ns
+Result: 
+NAME           READY   STATUS   RESTARTS        AGE
+node-pod        1/1     Running     0            2m19s
+
+kubectl port-forward pod/flaskapp-pod -n flaskapp-ns 8000:8000 --address=0.0.0.0
+Note: you need to create security group inbound rule for 8081 then access app by 0.0.0.0:8000
+       in Local machine it will work on "localhost:8083"
+
+
+
+  ==================== Deployment and services  Manifest in Kubernetes ========================
+
+  Note: this app is not scalable so.. need deployment manifest(yml) and assigning one ip to multiple replicas, we use service manifest(yml)
+
+  # Namespace, Deployment, Replicas and Service
+
+                                                   Users
+                                                   | | |
++------------------------------ NAMESPACE ---------v-v-v----------------+
+|                                                  | | |                |
+|  +-------------------------- DEPLOYMENT ---------v-v-v-------------+  |
+|  |     Pod 1         Pod 2         Pod 3         Pod 4             |  |
+|  |   +-------+     +-------+     +-------+     +-------+           |  |
+|  |   | Nginx |<----| Nginx |<----| Nginx |<----| Nginx |           |  |
+|  |   +-------+     +-------+     +-------+     +-------+           |  |
+|  |    port 80       port 80       port 80       port 80            |  |
+|  |                                                                 |  |
+|  +-------^---------------------------------------------------------+  |
+|          |                   Replicas (clone)                         |
+|     +---------+                                                       |
+|     | Service |--------------------[ 8081,8082,8083:80 ]              |
+|     +---------+                      Port- forwarding                 |
++-----------------------------------------------------------------------+
+
+
+  ==================== Node- App deployment yaml manifest =============
+
+1. deployment.yml
+
+"""
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+    name: node-app-deployment
+    namespace: nodeapp-ns
+    labels:
+        app: node
+spec:
+    replicas: 5
+    selector:
+        matchLabels:
+            app: node
+    template:
+        metadata:
+            name: node-pod
+            namespace: nodeapp-ns
+            labels:
+                app: node
+        spec:
+            containers:
+                - name: node
+                  image: sachindubey03/node-app
+                  ports:
+                      - containerPort: 8000
+"""
+
+ kubectl apply -f deployment.yml
+ kubectl get pods -n nodeapp-ns
+ kubectl get deployment -n nodeapp-ns
+ Note: kubectl apply -f deployment.yml --dry-run=client
+ this command use for testing before apply the file.
+ 
+ result:
+ Its scalable means alway run 05 containers , you can temporary scale the deployment as per needs but its not..
+ always run 10 (default put 5 in deployment yaml file)
+ commands:
+  kubectl scale deployment node-app-deployment -n nodeapp-ns --replicas=10 
+
+
+  ===================== Node- App service yaml manifest =============
+
+  1. service.yml
+
+ """
+ kind: Service
+apiVersion: v1
+metadata:
+    name: nodeapp-service
+    namespace: nodeapp-ns
+spec:
+    selector:
+        app: node
+    ports:
+        - protocol: TCP
+          port: 8085                Service ka port (cluster ke andar is port par Service ko call karte hain)
+          targetPort: 8000          container ka port (Pod ke andar app jis port par sun raha hai,containerPort: 8000 se match hona chahiya)
+"""
+
+ kubectl apply -f service.yml
+ kubectl get svc -n nodeapp-ns
+ kubectl get all -n nodeapp-ns  (Get all detail in this Namespace)
+ 
+ result: i got 01 ip to access all your deployment.yml containers
+ NAME              TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+nodeapp-service   ClusterIP   10.96.236.192   <none>        8085/TCP   2m52s
+
+
+kubectl port-forward svc/nodeapp-service -n nodeapp-ns 8085:8085 --address=0.0.0.0
+Remember:
+8085 : 8085
+  |      |
+  |      +--> Service ka port (YAML mein "port: 8085")
+  +---------> EC2 ka port (jahan kubectl chal raha hai)
+
+  Note:  
+  EC2 port: 8085 
+  Service port 8085  
+  container  8000
+
+
+
+
+
+  ------------------------------------------------------------------------------------------------------------------------------
+
+
+1.Which statement about the API server is true?
+Answer: It directly communicates with etcd and exposes the REST API
+
+2.What is the main responsibility of the container runtime on a node?
+Answer: Pulling images and running containers
+
+3.Which step in the Pod creation flow is performed immediately after the API server validates and writes the Pod to etcd?
+Answer: kube-scheduler detects an unscheduled Pod
+
+4.What is the default port on which the Kubernetes API server listens?
+Answer: 6443
+
+Note: 
+6443	kube-apiserver
+2379	etcd (client requests)
+2380	etcd (peer communication)
+10250	Kubelet API
+10257	kube-controller-manager
+10259	kube-scheduler
+443	Normal HTTPS port (not Kubernetes default)
+
+5. kubeconfig?
+Answer: A configuration file containing clusters, users & contexts for kubectl
+kubeconfig ek YAML file hai (default: ~/.kube/config), jisse kubectl ko pata chalta hai ki kaunse cluster se, 
+kis user ki tarah, aur kis namespace mein baat karni hai.
+
+kubectl config view                      # poori kubeconfig (secrets chhupa ke)
+kubectl config get-contexts              # saare contexts
+kubectl config current-context           # abhi kaunsa active hai
+kubectl config use-context <name>        # context badlo
+kubectl config set-context --current --namespace=nodeapp-ns   # default namespace badlo
+
+6.What does the -w flag do in the command kubectl get pods -w?
+kubectl get pods -n nodeapp-ns -w
+Answer: Watches Pod changes and streams live kubectl get pods output
+Note: -w (--watch) pehle current Pods ki list dikhata hai, phir terminal khula rakhta hai aur Pods mein koi bhi badlav (status, restarts, naya Pod, delete) hote hi nayi line print karta hai. 
+Band karne ke liye Ctrl+C.
+
+7. What is the primary purpose of the command kubectl describe pod <pod-name>?
+Answer: To show detailed information about Pod, including events and status
+kubectl describe pod Pod ki poori detail dikhata hai: node, IP, labels, container image, ports, status, restart count, aur sabse kaam ki cheez neeche Events section (image pull hua ya nahi, 
+schedule hua ya nahi, kyun fail hua).
+Trobleshooting:
+kubectl get pods -n nodeapp-ns                       # status
+kubectl describe pod <pod> -n nodeapp-ns             # Events reson
+kubectl logs <pod> -n nodeapp-ns                     # app logs
+
+8.Which best describes the role of the kube-controller-manager?
+
+Answer: Runs all controllers that reconcile actual state toward desired state
+kube-controller-manager ek process hai jisme kai controllers (Deployment, ReplicaSet, Node, Job, etc.) chalte hain. Ye hamesha actual state ko desired state se compare karta hai, 
+aur farak ho to theek karta hai. Ise reconciliation loop kehte hain.
+
+9.Which of the following is true about CNI plugins in this context?
+
+Answer: They must be installed for Pod-to-Pod communication
+Kubernetes khud Pod networking nahi deta. CNI plugin (Flannel, Calico, Cilium, etc.) Pods ko IP deta hai aur nodes ke beech Pod-to-Pod communication enable karta hai. 
+Bina CNI ke nodes NotReady rehte hain aur Pods ContainerCreating mein atke rehte hain.
+
+Command: kubectl get pods -n kube-system | grep -E "kindnet|calico|flannel|cilium"
+
+10. Which is not a core feature of Kubernetes?
+
+Answer: Acting as a database for application business data
+
+Feature	                                                           who done
+Service discovery aur load balancing                          	Service aur CoreDNS
+Self-healing (failed Pod ko dobara banana)	                    ReplicaSet / Controller Manager, aur Kubelet (failed container restart)
+Automated rollouts aur rollbacks                               	Deployment (kubectl rollout undo)
+
+11. Deployment Strategy:
+1. Rolling Update (default)
+Idea: Purane pods ko dheere-dheere naye pods se badalna. App hamesha chalti rehti hai, zero downtime.
+example:
+spec:
+  replicas: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1          # ek time par 1 extra pod bana sakte ho
+      maxUnavailable: 1    # ek time par max 1 pod band ho sakta hai
+
+kubectl set image deployment/node-app-deployment node=sachindubey03/node-app:v2 -n nodeapp-ns
+kubectl rollout status deployment/node-app-deployment -n nodeapp-ns
+kubectl rollout undo deployment/node-app-deployment -n nodeapp-ns   # problem ho to wapas
+flaws: Update ke beech mein kuch time v1 aur v2 dono saath chalte hain.
+
+2. In-place (Recreate)
+Idea: Pehle saare purane pods band, phir naye bana do. Beech mein downtime aata hai.
+
+example:
+spec:
+  strategy:
+    type: Recreate
+
+ Use: Jab v1 aur v2 ek saath nahi chal sakte (jaise database schema badal raha ho), ya dev/test environment mein.
+ Flaws: Downtime.
+ Note: "In-place" ka asli matlab VM/server par hota hai: usi server par purana code replace kar dena (jaise AWS CodeDeploy in-place). 
+ Kubernetes mein iska sabse paas ka tareeka Recreate hai.
+
+ 3. Blue-Green
+Idea: Do poore environment: Blue (abhi live, v1) aur Green (naya, v2). Green ko test karo,
+phir Service ka selector badal kar ek second mein saara traffic Green par bhej do.
+Example:
+
+# blue-deployment.yml (v1)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-blue
+  namespace: nodeapp-ns
+spec:
+  replicas: 5
+  selector:
+    matchLabels: { app: node, version: blue }
+  template:
+    metadata:
+      labels: { app: node, version: blue }
+    spec:
+      containers:
+        - name: node
+          image: sachindubey03/node-app:v1
+          ports:
+            - containerPort: 8000
+---
+# green-deployment.yml (v2): same, bas name: node-green, version: green, image :v2
+---
+# service.yml
+apiVersion: v1
+kind: Service
+metadata:
+  name: nodeapp-service
+  namespace: nodeapp-ns
+spec:
+  selector:
+    app: node
+    version: blue        # <-- yahi switch hai
+  ports:
+    - port: 8085
+      targetPort: 8000
+
+
+Send Traffic Green : kubectl patch svc nodeapp-service -n nodeapp-ns -p '{"spec":{"selector":{"app":"node","version":"green"}}}'
+Rollback: selector wapas blue kar do, instant.
+ Use: Jab instant switch aur instant rollback chahiye.
+Flaws: Do guna resources (dono environments chalte hain).
+
+4. Canary
+Idea: Naya version pehle thode se users (jaise 10%) ko dikhao. Sab theek ho to dheere-dheere badhao. Naam "coal mine ki canary" se aaya hai, 
+jo khatre ka pehle signal deti hai.
+
+# stable: 9 replicas (v1), labels: app: node, track: stable
+# canary: 1 replica  (v2), labels: app: node, track: canary
+
+Service ka selector sirf app: node rakho (track nahi), to traffic dono deployments ke pods par pahunchta hai. 
+9 aur 1 pods ka matlab lagbhag 90% v1, 10% v2.
+
+# Canary theek chala to badhao
+kubectl scale deployment node-canary --replicas=5 -n nodeapp-ns
+kubectl scale deployment node-stable --replicas=5 -n nodeapp-ns
+
+# Problem aaye to canary hata do
+kubectl delete deployment node-canary -n nodeapp-ns
+
+Use: Jab naye version ko pehle thode real users par test karna ho.
+Remember: Replica ratio se traffic split approximate hota hai. Exact percentage (jaise 5%) ke liye Ingress (NGINX canary annotations),
+Istio or Argo Rollouts use karte hain.
+
+
+
+  
+  
+
+              
+
+
+
+        
+         
+
+
+
+
+  
+
+   
+
+
+
+
+
+
