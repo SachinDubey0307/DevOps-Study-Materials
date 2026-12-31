@@ -1,1 +1,101 @@
 
+                         ====================================== Labshock is OT/ICS Cybersecurity Lab ==========================================
+                                                         (Hands-On OT Security Learning & Testing Platform)    
+                                                         
+                         Labshock ek aisa learning environment hai jahan tum industrial systems ki cybersecurity ko practically samajh sakte ho.
+                         
+
+  Purpose: keep safe PLS,SCADA and industrial network , understancd at isolated Environment,monitor, security testing practice
+  - Labshock is Industrial Cybersecurity training lab. inwhich environment components in controlled virtural lab runned
+
+  Example is Oil Refinary: inwhich uses component is:pumps,pipelines,motor,sensors as need require automatic control
+  Component:
+  1. OT (Operational Technology): Aisi hardware aur software technology jo "physical machines" aur industrial processes ko "monitor aur control" karti hai.
+  Examples:
+- Factory machines
+- Oil refinery pumps
+- Power plant generators
+- Water treatment plant valves
+
+ 2. ICS — Industrial Control System : Ye industrial machines aur processes ko control karne wale systems ka "overall group" hai.
+ 
+ 3. PLC (Programmable Logic Controller) industrial system "brain"  : PLC ek industrial "computer" hota hai jo machines ko control karta hai.
+  Examples: 
+- Temperature sensor batata hai ki temperature 80°C hai.
+- PLC programmed logic check karta hai.
+- PLC decide karta hai ki cooling pump ON karna hai ya OFF.
+
+ 4.SCADA — Supervisory Control and Data Acquisition: SCADA ek system hai jo industrial process ko "monitor aur supervise" karta hai.
+ Example:
+- Pump ON hai ya OFF?
+- Tank mein kitna water hai?
+- Temperature kitna hai?
+- Pressure normal hai ya high?
+
+Remember:
+SCADA operator ko ye information screen par dikhata hai aur 'authorized control actions' bhi provide kar sakta hai.
+PLC machine ko control karta hai, SCADA operator ko overall process dekhne aur supervise karne mein help karta hai.
+
+5. EWS — Engineering Workstation: Engineer's computer hota hai jahan se woh PLC aur SCADA ke programs/configurations develop ya manage karta hai. 
+or 
+PLC aur SCADA engineering/configuration ke liye workstation.
+
+6. HMI — Human Machine Interface : HMI ek screen/interface hai jiske through human operator machine se interact karta hai.
+
+7. Pentest Fury: Isolated lab mein OT protocols aur security testing seekhne ke tools.
+
+8. Network Swiftness: Network traffic, active connections aur packets monitor/analyze karta hai.
+
+9. Tidal Collector: OT devices se logs collect, normalize aur SIEM ko forward karta hai.
+
+10. Firewall: IT aur OT networks ke beech traffic allow/block karne ki practice.
+
+11. SIEM: Security events aur logs ko collect, correlate aur analyze karta hai.
+
+12. DMZ: IT aur OT jaise networks ke beech controlled intermediate zone
+
+13. Modbus: PLC aur industrial devices ke beech communication protocol
+
+14.MQTT: Lightweight messaging protocol
+
+15.OPC UA: Industrial data exchange/communication standard
+
+16. BACnet: Building automation communication protocol
+
+17.IDS: Intrusion Detection System; suspicious activity detect karta hai
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
