@@ -1,101 +1,206 @@
+# Labshock is an OT/ICS Cybersecurity Lab
+**Hands-On OT Security Learning & Testing Platform**
 
-                         ====================================== Labshock is OT/ICS Cybersecurity Lab ==========================================
-                                                         (Hands-On OT Security Learning & Testing Platform)    
-                                                         
-                         Labshock ek aisa learning environment hai jahan tum industrial systems ki cybersecurity ko practically samajh sakte ho.
-                         
+Labshock is a learning environment where you can understand the cybersecurity of industrial systems in a practical way.
 
-  Purpose: keep safe PLS,SCADA and industrial network , understancd at isolated Environment,monitor, security testing practice
-  - Labshock is Industrial Cybersecurity training lab. inwhich environment components in controlled virtural lab runned
+```
+INDUSTRIAL SYSTEM BASIC FLOW
 
-  Example is Oil Refinary: inwhich uses component is:pumps,pipelines,motor,sensors as need require automatic control
-  Component:
-  1. OT (Operational Technology): Aisi hardware aur software technology jo "physical machines" aur industrial processes ko "monitor aur control" karti hai.
-  Examples:
+┌──────────────────────────────────────────────┐
+│                FIELD DEVICES                 │
+│          Sensors / Motors / Valves           │
+└──────────────────────────────────────────────┘
+                       │
+                       ▼
+┌──────────────────────────────────────────────┐
+│                     PLC                      │
+│           Industrial control logic           │
+└──────────────────────────────────────────────┘
+                      ▲ │
+                      │ ▼
+┌──────────────────────────────────────────────┐
+│                 SCADA / HMI                  │
+│      Monitoring and operator interface       │
+└──────────────────────────────────────────────┘
+
+════════════════════════════════════════════════
+
+SECURITY MONITORING FLOW
+
+┌──────────────────────────────────────────────┐
+│           NETWORK SWIFTNESS / IDS            │
+│         Network activity monitoring          │
+└──────────────────────────────────────────────┘
+                       │
+                       ▼
+┌──────────────────────────────────────────────┐
+│               TIDAL COLLECTOR                │
+│       Log collection and normalization       │
+└──────────────────────────────────────────────┘
+                       │
+                       ▼
+┌──────────────────────────────────────────────┐
+│                     SIEM                     │
+│      Security analysis and correlation       │
+└──────────────────────────────────────────────┘
+```
+
+## Purpose
+To understand, monitor and practise security testing on PLC, SCADA and industrial networks safely, in an isolated environment.
+
+- Labshock is an industrial cybersecurity training lab, in which the components of an industrial environment run in a controlled virtual lab.
+- Example: an oil refinery uses pumps, pipelines, motors and sensors, which need automatic control.
+
+## Components
+
+### 1. OT (Operational Technology)
+Hardware and software technology that monitors and controls physical machines, equipment and industrial processes.
+
+Examples:
 - Factory machines
 - Oil refinery pumps
 - Power plant generators
 - Water treatment plant valves
 
- 2. ICS — Industrial Control System : Ye industrial machines aur processes ko control karne wale systems ka "overall group" hai.
- 
- 3. PLC (Programmable Logic Controller) industrial system "brain"  : PLC ek industrial "computer" hota hai jo machines ko control karta hai.
-  Examples: 
-- Temperature sensor batata hai ki temperature 80°C hai.
-- PLC programmed logic check karta hai.
-- PLC decide karta hai ki cooling pump ON karna hai ya OFF.
+### 2. ICS (Industrial Control System)
+The overall group of interconnected components that control industrial machines and processes.
 
- 4.SCADA — Supervisory Control and Data Acquisition: SCADA ek system hai jo industrial process ko "monitor aur supervise" karta hai.
- Example:
-- Pump ON hai ya OFF?
-- Tank mein kitna water hai?
-- Temperature kitna hai?
-- Pressure normal hai ya high?
+Example, in a water treatment plant:
+1. A sensor measures the water level.
+2. The PLC receives the sensor data.
+3. The PLC decides whether to turn the pump ON or OFF.
+4. SCADA shows the water level to the operator.
 
-Remember:
-SCADA operator ko ye information screen par dikhata hai aur 'authorized control actions' bhi provide kar sakta hai.
-PLC machine ko control karta hai, SCADA operator ko overall process dekhne aur supervise karne mein help karta hai.
+**Remember:** OT is the broader technology domain. ICS refers to the industrial control systems within that domain.
 
-5. EWS — Engineering Workstation: Engineer's computer hota hai jahan se woh PLC aur SCADA ke programs/configurations develop ya manage karta hai. 
-or 
-PLC aur SCADA engineering/configuration ke liye workstation.
+### 3. OT Security / ICS Security
+Protecting industrial systems from unauthorized access, attacks, configuration errors and operational failures.
 
-6. HMI — Human Machine Interface : HMI ek screen/interface hai jiske through human operator machine se interact karta hai.
+If an unauthorized person changes the PLC configuration, a pump or motor can behave incorrectly.
 
-7. Pentest Fury: Isolated lab mein OT protocols aur security testing seekhne ke tools.
+Objectives of OT security:
+- Prevent unauthorized access
+- Protect the industrial network
+- Detect suspicious communication
+- Monitor logs and events
+- Keep industrial operations safe
 
-8. Network Swiftness: Network traffic, active connections aur packets monitor/analyze karta hai.
+### 4. PLC (Programmable Logic Controller): the "brain" of the system
+An industrial computer that controls machines.
 
-9. Tidal Collector: OT devices se logs collect, normalize aur SIEM ko forward karta hai.
+Example:
+- A temperature sensor reports that the temperature is 80°C.
+- The PLC checks its programmed logic.
+- The PLC decides whether to turn the cooling pump ON or OFF.
 
-10. Firewall: IT aur OT networks ke beech traffic allow/block karne ki practice.
+How it works:
+- Takes input from sensors
+- Executes the programmed logic
+- Makes a decision
+- Sends commands to output devices
 
-11. SIEM: Security events aur logs ko collect, correlate aur analyze karta hai.
+### 5. SCADA (Supervisory Control and Data Acquisition)
+A system that monitors and supervises the industrial process.
 
-12. DMZ: IT aur OT jaise networks ke beech controlled intermediate zone
+Example:
+- Is the pump ON or OFF?
+- How much water is in the tank?
+- What is the temperature?
+- Is the pressure normal or high?
 
-13. Modbus: PLC aur industrial devices ke beech communication protocol
+**Remember:** SCADA shows this information to the operator on a screen and can also provide authorized control actions. The PLC controls the machine. SCADA helps the operator see and supervise the overall process.
 
-14.MQTT: Lightweight messaging protocol
+### 6. EWS (Engineering Workstation)
+The engineer's computer, used to develop and manage PLC and SCADA programs and configurations.
 
-15.OPC UA: Industrial data exchange/communication standard
+### 7. HMI (Human Machine Interface)
+A screen or interface through which a human operator interacts with a machine.
 
-16. BACnet: Building automation communication protocol
+### 8. Pentest Fury
+Tools for learning OT protocols and security testing in an isolated lab.
 
-17.IDS: Intrusion Detection System; suspicious activity detect karta hai
+### 9. Network Swiftness
+Monitors and analyzes network traffic, active connections and packets.
 
+### 10. Tidal Collector
+Collects logs from OT devices, normalizes them and forwards them to the SIEM.
 
+### 11. Firewall
+Practice in allowing and blocking traffic between IT and OT networks.
 
+### 12. SIEM (Security Information and Event Management)
+Collects, correlates and analyzes security events and logs.
 
+### 13. DMZ
+A controlled intermediate zone between networks such as IT and OT.
 
+### 14. Modbus
+A communication protocol between PLCs and industrial devices.
 
+### 15. MQTT
+A lightweight messaging protocol.
 
+### 16. OPC UA
+A standard for industrial data exchange and communication.
 
+### 17. BACnet
+A communication protocol for building automation.
 
+### 18. IDS
+Intrusion Detection System. It detects suspicious activity.
 
+### 19. IT vs OT
 
+| IT (Information Technology) | OT (Operational Technology) |
+| --- | --- |
+| Manages data and information | Manages physical machines and processes |
+| Laptops, servers, websites | PLCs, sensors, motors |
+| Data confidentiality is important | Safety and availability are very important |
+| Example: banking server | Example: power plant controller |
 
+- If an IT system goes down, a company website may stop working.
+- If an OT system malfunctions, the industrial process can be disturbed and there can be a safety risk.
 
+### 20. Actuator
+A device that performs a physical action according to the controller's command.
 
+Example: opening or closing a valve.
 
+- Sensor = collects information
+- Actuator = performs action
 
+### 21. Switch
+A networking device that connects computers and industrial devices in a local network.
 
+- **L2 Switch:** Layer 2 is the Data Link Layer. It forwards Ethernet frames mainly based on MAC addresses.
+- **L3 Switch:** Layer 3 is the Network Layer. It can also route based on IP addresses.
 
+| L2 Switch | L3 Switch |
+| --- | --- |
+| Uses MAC addresses | Can route using IP addresses |
+| Local network switching | Routing between different IP networks |
+| Layer 2 | Layer 3 |
 
+**VLAN (Virtual LAN):** divides one physical switch into multiple logically separate networks.
 
+### 22. DMZ (Demilitarized Zone)
+An intermediate network zone that allows controlled communication between sensitive networks such as IT and OT.
 
+It helps avoid direct, unrestricted access from the IT network to the OT network.
 
+**Important:** the purpose of a DMZ is controlled communication, not freely connecting the two networks.
 
+### 23. IDS (Intrusion Detection System)
+Monitors network or system activity and helps detect suspicious behaviour.
 
+Examples:
+- Unknown device communication
+- Unusual network traffic
+- Unexpected protocol activity
+- Suspicious connection attempts
 
+**IDS vs Firewall:**
+- Firewall = allows or blocks traffic
+- IDS = detects suspicious activity
 
-
-
-
-
-
-
-
-
-
-
+An IDS can generate alerts. Not every IDS blocks traffic automatically.
