@@ -3,7 +3,14 @@
 
 Labshock is a learning environment where you can understand the cybersecurity of industrial systems in a practical way.
 
-```
+## Purpose
+To understand, monitor and practise security testing on PLC, SCADA and industrial networks safely, in an isolated environment.
+
+- Labshock is an industrial cybersecurity training lab, in which the components of an industrial environment run in a controlled virtual lab.
+- Example: an oil refinery uses pumps, pipelines, motors and sensors, which need automatic control.
+
+
+
 INDUSTRIAL SYSTEM BASIC FLOW
 
 ┌──────────────────────────────────────────────┐
@@ -43,13 +50,7 @@ SECURITY MONITORING FLOW
 │                     SIEM                     │
 │      Security analysis and correlation       │
 └──────────────────────────────────────────────┘
-```
 
-## Purpose
-To understand, monitor and practise security testing on PLC, SCADA and industrial networks safely, in an isolated environment.
-
-- Labshock is an industrial cybersecurity training lab, in which the components of an industrial environment run in a controlled virtual lab.
-- Example: an oil refinery uses pumps, pipelines, motors and sensors, which need automatic control.
 
 ## Components
 
